@@ -1,948 +1,308 @@
-<!DOCTYPE html>
-<html lang="id" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Rundown — Kabisa Kreasi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-            display: ['Cinzel', 'serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: {
-              bg: '#090A09',
-              surface: '#0E100E',
-              elevated: '#141714',
-              border: '#1F231E',
-            },
-            cream: {
-              DEFAULT: '#F4F1EA',
-              muted: '#9C978C',
-            },
-            taupe: {
-              DEFAULT: '#7C6B53',
-              soft: 'rgba(124, 107, 83, 0.28)',
-            },
-            limepulse: {
-              DEFAULT: '#76FF03',
-              deep: '#6CE600',
-              glow: 'rgba(118, 255, 3, 0.16)',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-      margin: 0;
-      background-color: #090A09;
-      color: #F4F1EA;
-      overflow: hidden;
-    }
-
-    /* Full-Viewport Green Particle Dusk Canvas */
-    #particleDuskCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Lyric Viewport Scroll & Top/Bottom Soft Vignette Mask */
-    .lyric-stage {
-      position: relative;
-      z-index: 10;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.72) 8%,
-        #000000 18%,
-        #000000 82%,
-        rgba(0, 0, 0, 0.72) 92%,
-        transparent 100%
-      );
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.72) 8%,
-        #000000 18%,
-        #000000 82%,
-        rgba(0, 0, 0, 0.72) 92%,
-        transparent 100%
-      );
-    }
-
-    .lyric-stage::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* Music-Lyrics Line Transitions */
-    .lyric-line {
-      transition:
-        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.55s ease,
-        background-color 0.45s ease,
-        border-color 0.45s ease;
-      transform-origin: left center;
-    }
-
-    .lyric-past {
-      opacity: 0.25;
-      filter: blur(0.45px);
-      transform: scale(0.96);
-    }
-    .lyric-past:hover {
-      opacity: 0.65;
-      filter: blur(0px);
-    }
-
-    .lyric-active {
-      opacity: 1;
-      filter: blur(0px);
-      transform: scale(1);
-    }
-
-    .lyric-next {
-      opacity: 0.72;
-      filter: blur(0px);
-      transform: scale(0.985);
-    }
-    .lyric-next:hover {
-      opacity: 0.95;
-    }
-
-    .lyric-future {
-      opacity: 0.42;
-      filter: blur(0.15px);
-      transform: scale(0.97);
-    }
-    .lyric-future:hover {
-      opacity: 0.75;
-      filter: blur(0px);
-    }
-
-    /* Font Scale Modifiers */
-    .stage-scale-lg .cue-title-active {
-      font-size: clamp(2.1rem, 4.4vw, 3.6rem);
-    }
-    .stage-scale-lg .cue-title-idle {
-      font-size: clamp(1.35rem, 2.5vw, 2rem);
-    }
-
-    /* Subtle Rotating Nusantara Compass Star */
-    @keyframes slowSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .spin-ornament {
-      animation: slowSpin 36s linear infinite;
-    }
-
-    /* Clean Range Slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: 9999px;
-      background: #1F231E;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 13px;
-      height: 13px;
-      border-radius: 9999px;
-      background: #76FF03;
-      margin-top: -4.5px;
-      box-shadow: 0 0 10px rgba(118, 255, 3, 0.75);
-    }
-
-    /* Markdown Rendered Typography inside Session Cards */
-    .md-jobdesk h1 {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #F4F1EA;
-      letter-spacing: 0.02em;
-      margin-top: 0.35rem;
-      margin-bottom: 0.25rem;
-    }
-    .md-jobdesk h2 {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #76FF03;
-      letter-spacing: 0.03em;
-      margin-top: 0.35rem;
-      margin-bottom: 0.2rem;
-    }
-    .md-jobdesk h3 {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #C7B8A1;
-      margin-top: 0.3rem;
-      margin-bottom: 0.15rem;
-    }
-    .md-jobdesk p {
-      margin: 0.2rem 0;
-      line-height: 1.5;
-    }
-    .md-jobdesk ul, .md-jobdesk ol {
-      margin: 0.25rem 0;
-      padding-left: 1.15rem;
-    }
-    .md-jobdesk ul {
-      list-style-type: disc;
-    }
-    .md-jobdesk ol {
-      list-style-type: decimal;
-    }
-    .md-jobdesk li {
-      margin: 0.15rem 0;
-      line-height: 1.45;
-    }
-    .md-jobdesk blockquote {
-      border-left: 2px solid #7C6B53;
-      padding-left: 0.65rem;
-      color: #C7B8A1;
-      font-style: italic;
-      margin: 0.3rem 0;
-    }
-    .md-jobdesk code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      background: rgba(118, 255, 3, 0.1);
-      color: #76FF03;
-      padding: 0.1rem 0.35rem;
-      border-radius: 0.35rem;
-    }
-  </style>
-</head>
-<body class="flex flex-col font-sans antialiased selection:bg-limepulse/25 selection:text-limepulse">
-
-  <!-- Full-Viewport Green Particle Dusk Canvas -->
-  <canvas id="particleDuskCanvas"></canvas>
-
-  <!-- Subtle Radial Obsidian & Lime/Taupe Atmospheric Glow -->
-  <div class="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_left,rgba(118,255,3,0.05),transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(124,107,83,0.08),transparent_55%)]"></div>
-
-  <!-- Minimalist Nusantara Corner Line-Art Ornaments (Ultra Low Opacity) -->
-  <svg class="pointer-events-none fixed bottom-4 left-5 z-1 h-16 w-16 text-taupe/20 hidden sm:block" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.1">
-    <circle cx="50" cy="50" r="14" />
-    <circle cx="50" cy="50" r="24" stroke-dasharray="2 4" />
-    <path d="M50 6 L54 38 L86 50 L54 62 L50 94 L46 62 L14 50 L46 38 Z" />
-    <path d="M22 22 L43 43 M78 22 L57 43 M78 78 L57 57 M22 78 L43 57" />
-  </svg>
-  <svg class="pointer-events-none fixed bottom-4 right-5 z-1 h-14 w-28 text-taupe/20 hidden sm:block" viewBox="0 0 140 60" fill="none" stroke="currentColor" stroke-width="1.1">
-    <path d="M6 42 C18 42, 20 26, 34 26 C46 26, 48 38, 60 38 C74 38, 76 18, 92 18 C108 18, 110 34, 124 34 C130 34, 134 30, 136 28" />
-    <path d="M14 50 C26 50, 28 36, 42 36 C54 36, 56 46, 68 46 C82 46, 84 28, 100 28 C114 28, 116 42, 130 42" opacity="0.6" />
-  </svg>
-
-  <!-- Non-blocking Toast Notification -->
-  <div id="toastBanner" class="fixed top-16 right-5 z-50 hidden max-w-sm rounded-full border border-taupe/40 bg-obsidian-elevated/95 px-4 py-2 text-xs font-medium text-cream shadow-2xl backdrop-blur-md">
-    <div class="flex items-center gap-2">
-      <span id="toastDot" class="h-2 w-2 rounded-full bg-limepulse shrink-0"></span>
-      <span id="toastText">Rundown diperbarui.</span>
-    </div>
-  </div>
-
-  <!-- ULTRA-MINIMALIST TOP HEADER -->
-  <header class="relative z-20 flex items-center justify-between px-5 py-4 sm:px-9">
-    <!-- Top-Left Brand Label with Exact Logo -->
-    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-      <img
-        src="https://res.cloudinary.com/dktwbdl1t/image/upload/c_crop,g_north_west,h_291,w_889,x_191,y_397/LOGO_KABISA_KREASI_WHITE_PNG_ohhj8l_po3wit.avif"
-        alt="Kabisa Kreasi"
-        class="h-6 sm:h-7 w-auto object-contain select-none shrink-0"
-        onerror="this.onerror=null;this.src='https://placehold.co/180x30/090A09/F4F1EA?text=KABISA+KREASI';"
-      />
-      <span class="hidden md:inline-block h-4 w-px bg-taupe/40"></span>
-      <div class="hidden md:flex items-center gap-2 min-w-0">
-        <!-- Subtle 8-Point Nusantara Star Icon -->
-        <svg class="h-3.5 w-3.5 text-taupe shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
-        </svg>
-        <span id="headerEventTitle" class="truncate font-display text-xs font-semibold uppercase tracking-[0.2em] text-cream-muted">
-          LIVE RUNDOWN
+<!-- ... existing code ... -->
+      <!-- Top-Right Persistence Status, Live Status, Clock & Data Trigger -->
+      <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
+        <!-- Crew Mode Badge (Shown when ?mode=crew or ?lock=1 is active) -->
+        <span id="crewModeBadge" class="hidden items-center gap-1.5 rounded-full border border-taupe/55 bg-taupe/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-cream" title="Mode Pantau & Jobdesk Kru Tanpa Konfigurasi">
+          <span class="h-1.5 w-1.5 rounded-full bg-limepulse"></span>
+          <span>CREW VIEW</span>
         </span>
-      </div>
-    </div>
 
-    <!-- Top-Right Persistence Status, Live Status, Clock & Data Trigger -->
-    <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
-      <!-- Sync / Storage Pill -->
-      <span id="syncStatusBadge" class="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-cream-muted" title="Status Penyimpanan Database">
-        <span id="syncStatusDot" class="h-1.5 w-1.5 rounded-full bg-taupe"></span>
-        <span id="syncStatusText">Siap</span>
-      </span>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <span id="statusPill" class="inline-flex items-center gap-1.5 rounded-full border border-limepulse/35 bg-limepulse/10 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-limepulse">
-          <span id="statusDot" class="h-1.5 w-1.5 rounded-full bg-limepulse animate-pulse"></span>
-          <span id="statusText">LIVE</span>
+        <!-- Audience Preview Mode Badge (Shown when ?mode=audience is active) -->
+        <span id="audienceModeBadge" class="hidden items-center gap-1.5 rounded-full border border-limepulse/45 bg-limepulse/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-limepulse" title="Tampilan Publik Audiens (Preview Only)">
+          <span class="h-1.5 w-1.5 rounded-full bg-limepulse animate-ping"></span>
+          <span>AUDIENCE PREVIEW</span>
         </span>
-        <span id="digitalClock" class="font-mono text-lg sm:text-2xl font-bold tracking-tight text-cream tabular-nums">
-          00:00:00
-        </span>
-      </div>
 
-      <button
-        id="openDrawerBtn"
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface/80 hover:border-limepulse/60 hover:bg-obsidian-elevated px-3.5 py-1.5 text-xs font-semibold text-cream hover:text-limepulse backdrop-blur-md transition"
-        title="Impor Rundown Google Sheets, Database & Pengaturan"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-limepulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="21" x2="4" y2="14"></line>
-          <line x1="4" y1="10" x2="4" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="12"></line>
-          <line x1="12" y1="8" x2="12" y2="3"></line>
-          <line x1="20" y1="21" x2="20" y2="16"></line>
-          <line x1="20" y1="12" x2="20" y2="3"></line>
-          <line x1="1" y1="14" x2="7" y2="14"></line>
-          <line x1="9" y1="8" x2="15" y2="8"></line>
-          <line x1="17" y1="16" x2="23" y2="16"></line>
-        </svg>
-        <span class="hidden sm:inline">Rundown</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Subtle Nusantara Wave Hairline Divider -->
-  <div class="relative z-20 mx-5 sm:mx-9 h-px bg-gradient-to-r from-taupe/35 via-obsidian-border to-transparent"></div>
-
-  <!-- MAIN MUSIC-LYRICS STYLE TELEPROMPTER STAGE -->
-  <main id="lyricViewport" class="lyric-stage flex-1 overflow-y-auto px-5 sm:px-10 md:px-16">
-    <!-- CLEAN SLATE EMPTY STATE (Shown when cues array is empty) -->
-    <div id="emptyStateContainer" class="flex h-full min-h-[65vh] flex-col items-center justify-center text-center px-4">
-      <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-taupe/35 bg-obsidian-surface/90 text-limepulse shadow-[0_0_40px_rgba(118,255,3,0.08)]">
-        <svg class="h-7 w-7 spin-ornament" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
-        </svg>
-      </div>
-      <h1 class="font-display text-lg sm:text-2xl font-bold uppercase tracking-[0.18em] text-cream">
-        Let's Start Live Rundown
-      </h1>
-      <p class="mt-2.5 max-w-md text-xs sm:text-sm text-cream-muted leading-relaxed">
-        Belum ada rundown yang dimuat. Hubungkan link <span class="text-cream font-medium">Google Sheets</span>, tempel data tabel, atau buka rundown tersimpan Anda.
-      </p>
-      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <button
-          id="emptyStateImportBtn"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-full bg-limepulse px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-obsidian-bg shadow-lg shadow-limepulse/20 hover:bg-limepulse-deep transition"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-            <path d="M12 5v14M5 12h14"></path>
-          </svg>
-          Input Rundown Google Sheets
+        <!-- Exit Live Preview Button (Only shown when entered via in-app preview toggle, hidden when ?lock=1) -->
+        <button id="exitAudiencePreviewBtn" type="button" class="hidden items-center gap-1 rounded-full border border-cream/25 bg-obsidian-elevated/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-cream hover:border-limepulse hover:text-limepulse transition" title="Kembali ke Mode Operator">
+          <span>Keluar Preview</span>
         </button>
-        <button
-          id="emptyStateAddManualBtn"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-full border border-taupe/45 bg-obsidian-surface/90 px-4 py-2.5 text-xs font-semibold text-cream-muted hover:border-taupe hover:text-cream transition"
-        >
-          + Tambah 1 Sesi Manual
-        </button>
-      </div>
-    </div>
 
-    <!-- DYNAMIC LYRIC-STYLE RUNDOWN LIST -->
-    <div id="cueList" class="hidden mx-auto max-w-3xl space-y-6 sm:space-y-8 py-[30vh]">
-      <!-- Dynamic Lyric-Style Rundown Lines Rendered Here -->
-    </div>
-  </main>
-
-  <!-- MINIMALIST FLOATING CONTROL PILL -->
-  <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 sm:gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface/90 px-3 py-1.5 shadow-2xl shadow-black/80 backdrop-blur-xl">
-    <!-- Live / Pause Clock Toggle -->
-    <button id="pausePlayBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-cream hover:bg-obsidian-elevated transition" title="Play / Pause Jam">
-      <svg id="clockPlayIcon" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-limepulse" viewBox="0 0 24 24" fill="currentColor">
-        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-      </svg>
-      <span id="pausePlayLabel" class="hidden sm:inline">Live</span>
-    </button>
-
-    <span class="h-3.5 w-px bg-obsidian-border"></span>
-
-    <!-- Offset Delay Controls (-1m, 0m, +1m) -->
-    <div class="flex items-center gap-0.5">
-      <button id="delayMinusBtn" type="button" class="rounded-full px-2 py-1 text-xs font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-limepulse transition" title="Majukan jadwal 1 menit (-1m)">
-        -1m
+        <!-- Sync / Storage Pill -->
+        <span id="syncStatusBadge" class="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-cream-muted" title="Status Penyimpanan Database">
+<!-- ... existing code ... -->
+      <!-- Add New Session Quick Button -->
+      <button id="quickAddCueBtn" type="button" class="admin-only-control hidden sm:inline-flex items-center rounded-full px-2 py-1 font-mono text-xs font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-limepulse transition" title="Tambah Sesi Baru">
+        +Sesi
       </button>
-      <button id="delayResetBtn" type="button" class="min-w-[40px] rounded-full bg-obsidian-elevated px-2 py-1 font-mono text-xs font-bold text-limepulse hover:text-cream transition" title="Reset offset ke 0m">
-        0m
+
+      <!-- Quick Copy Crew Link Button -->
+      <button id="dockCrewLinkBtn" type="button" class="admin-only-control inline-flex items-center gap-1 rounded-full border border-taupe/40 bg-obsidian-elevated/70 px-2.5 py-1 text-[11px] font-bold text-cream hover:border-limepulse/60 hover:text-limepulse transition" title="Salin Link Kru (Zero-Config)">
+        <span>Link Kru</span>
       </button>
-      <button id="delayPlusBtn" type="button" class="rounded-full px-2 py-1 text-xs font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-amber-300 transition" title="Mundurkan jadwal 1 menit (+1m)">
-        +1m
+
+      <!-- Quick Copy Audience Preview Link Button -->
+      <button id="dockAudienceLinkBtn" type="button" class="admin-only-control inline-flex items-center gap-1 rounded-full border border-limepulse/45 bg-limepulse/15 px-2.5 py-1 text-[11px] font-bold text-limepulse hover:bg-limepulse hover:text-obsidian-bg transition" title="Salin Link Preview Only untuk Audiens">
+        <span>Link Audiens</span>
       </button>
-    </div>
 
-    <span class="h-3.5 w-px bg-obsidian-border"></span>
-
-    <!-- Simulation / Demo Mode Toggle -->
-    <button id="quickSimBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Aktifkan / Matikan Mode Simulasi">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-taupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-      </svg>
-      <span id="quickSimLabel">Simulasi</span>
-    </button>
-
-    <span class="h-3.5 w-px bg-obsidian-border hidden sm:inline-block"></span>
-
-    <!-- Add New Session Quick Button -->
-    <button id="quickAddCueBtn" type="button" class="hidden sm:inline-flex items-center rounded-full px-2 py-1 font-mono text-xs font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-limepulse transition" title="Tambah Sesi Baru">
-      +Sesi
-    </button>
-
-    <!-- Font Size Toggle -->
-    <button id="fontSizeBtn" type="button" class="hidden sm:inline-flex items-center rounded-full px-2 py-1 font-mono text-[11px] font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Ubah Ukuran Teks Panggung">
-      Aa
-    </button>
-
-    <!-- Particle Dusk Intensity Toggle -->
-    <button id="duskToggleBtn" type="button" class="rounded-full p-1.5 text-limepulse/80 hover:bg-obsidian-elevated hover:text-limepulse transition" title="Toggle Green Particle Dusk">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
-      </svg>
-    </button>
-
-    <!-- Recenter Active Session -->
-    <button id="recenterBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-limepulse transition" title="Fokus ke Sesi Aktif">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
-      </svg>
-    </button>
-
-    <!-- Fullscreen Toggle -->
-    <button id="fullscreenBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Layar Penuh">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 3 21 3 21 9"></polyline>
-        <polyline points="9 21 3 21 3 15"></polyline>
-        <line x1="21" y1="3" x2="14" y2="10"></line>
-        <line x1="3" y1="21" x2="10" y2="14"></line>
-      </svg>
-    </button>
-  </div>
-
-  <!-- SLIDE-OVER DATA, GOOGLE SHEETS IMPORTER & DATABASE DRAWER -->
-  <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm transition-opacity"></div>
-
-  <aside id="dataDrawer" class="fixed top-0 right-0 z-50 flex h-full w-full max-w-lg translate-x-full flex-col border-l border-obsidian-border bg-obsidian-surface/95 text-cream shadow-2xl backdrop-blur-xl transition-transform duration-300">
-    <!-- Drawer Header -->
-    <div class="flex items-center justify-between border-b border-obsidian-border px-6 py-4">
-      <div class="flex items-center gap-2.5">
-        <svg class="h-4 w-4 text-limepulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
-        </svg>
-        <h2 class="font-display text-sm font-bold uppercase tracking-widest text-cream">Rundown & Database</h2>
-      </div>
-      <button id="closeDrawerBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Tutup">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+      <!-- Font Size Toggle -->
+      <button id="fontSizeBtn" type="button" class="hidden sm:inline-flex items-center rounded-full px-2 py-1 font-mono text-[11px] font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Ubah Ukuran Teks Panggung">
+        Aa
       </button>
-    </div>
-
-    <!-- Drawer Scrollable Body -->
-    <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-      <!-- 1. DATABASE / SAVED RUNDOWNS MANAGER -->
-      <div class="rounded-2xl border border-taupe/35 bg-obsidian-bg/90 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-limepulse">Penyimpanan Rundown (Database)</span>
-          <span id="drawerSyncLabel" class="font-mono text-[10px] text-cream-muted">Auto-Sync Aktif</span>
-        </div>
-
-        <div class="space-y-2">
-          <label for="eventTitleInput" class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted">
-            Judul Acara / Nama Proyek
-          </label>
-          <input
-            id="eventTitleInput"
-            type="text"
-            placeholder="Contoh: BIP FUN RUN 2026 — MAIN STAGE"
-            class="w-full rounded-xl border border-obsidian-border bg-obsidian-surface px-3.5 py-2 text-xs font-semibold text-cream placeholder-cream-muted/40 focus:border-limepulse/60 focus:outline-none"
-          />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button id="saveCurrentRundownBtn" type="button" class="flex-1 rounded-xl bg-limepulse px-3 py-2 text-xs font-extrabold text-obsidian-bg hover:bg-limepulse-deep transition">
-            Simpan / Update
-          </button>
-          <button id="saveAsNewRundownBtn" type="button" class="rounded-xl border border-taupe/50 bg-obsidian-elevated px-3 py-2 text-xs font-semibold text-cream hover:border-limepulse/50 transition">
-            Simpan Baru
-          </button>
-          <button id="clearStageBtn" type="button" class="rounded-xl border border-red-900/50 bg-red-950/30 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-900/40 transition" title="Kosongkan layar">
-            Clear
-          </button>
-        </div>
-
-        <!-- Saved Rundowns Selector -->
-        <div class="pt-2 border-t border-obsidian-border/80 space-y-2">
+<!-- ... existing code ... -->
+      <!-- Drawer Scrollable Body -->
+      <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <!-- 0. SHARE LINKS: CREW & AUDIENCE PREVIEW ONLY (ZERO-CONFIG VERCEL) -->
+        <div class="rounded-2xl border border-limepulse/35 bg-limepulse/5 p-4 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-cream-muted">Daftar Rundown Tersimpan</span>
-            <div class="flex items-center gap-2">
-              <button id="exportJsonBtn" type="button" class="text-[10px] font-semibold text-limepulse hover:underline">Export JSON</button>
-              <span class="text-obsidian-border">|</span>
-              <label for="importJsonInput" class="cursor-pointer text-[10px] font-semibold text-cream-muted hover:text-cream hover:underline">Import JSON</label>
-              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
-            </div>
-          </div>
-          <div id="savedRundownsList" class="max-h-36 space-y-1.5 overflow-y-auto pr-1">
-            <!-- Populated dynamically from Firestore / LocalStorage -->
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. UNIVERSAL GOOGLE SHEETS IMPORTER -->
-      <div class="space-y-3 rounded-2xl border border-obsidian-border bg-obsidian-bg/70 p-4">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-cream">1. Impor dari Google Sheets</span>
-          <span class="rounded-md bg-obsidian-elevated px-2 py-0.5 font-mono text-[10px] text-taupe">Universal Parser</span>
-        </div>
-
-        <!-- URL Sync -->
-        <div class="space-y-1.5">
-          <label for="sheetUrlInput" class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted">
-            Link Google Sheets (Publik)
-          </label>
-          <div class="flex gap-2">
-            <input
-              id="sheetUrlInput"
-              type="url"
-              placeholder="Tempel link https://docs.google.com/spreadsheets/d/..."
-              class="flex-1 rounded-xl border border-obsidian-border bg-obsidian-surface px-3 py-2 text-xs text-cream placeholder-cream-muted/40 focus:border-limepulse/60 focus:outline-none"
-            />
-            <button id="fetchSheetBtn" type="button" class="rounded-xl bg-limepulse px-3.5 py-2 text-xs font-extrabold text-obsidian-bg hover:bg-limepulse-deep transition shrink-0">
-              Tarik Data
-            </button>
-          </div>
-          <p id="sheetUrlHelp" class="text-[11px] text-cream-muted/80 leading-relaxed">
-            Mendukung link edit biasa, link <code class="text-cream">/pubhtml</code>, atau tab spesifik (<code class="text-cream">gid=...</code>). Jika sheet bersifat privat, copy sel di Google Sheets lalu paste di bawah.
-          </p>
-        </div>
-
-        <!-- Direct Copy-Paste Area -->
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-center justify-between">
-            <label for="rawSheetInput" class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted">
-              Atau Paste Langsung Sel dari Google Sheets / Excel
+            <span class="text-[11px] font-bold uppercase tracking-widest text-limepulse">Share Link Vercel (Zero-Config)</span>
+            <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-cream cursor-pointer select-none">
+              <input id="autoSyncSheetCheckbox" type="checkbox" checked class="h-3.5 w-3.5 rounded border-taupe bg-obsidian-bg accent-[#76FF03]" />
+              <span>Auto-sync 60d</span>
             </label>
-            <button id="parsePreviewBtn" type="button" class="text-[11px] font-semibold text-limepulse hover:underline">
-              Deteksi Kolom
-            </button>
           </div>
-          <textarea
-            id="rawSheetInput"
-            rows="6"
-            placeholder="Blok tabel rundown di Google Sheets (Ctrl+C) lalu tempel di sini (Ctrl+V). Mendukung berbagai urutan kolom, format jam (08:00, 8.00, 08:00-09:30), maupun baris durasi."
-            class="w-full rounded-xl border border-obsidian-border bg-obsidian-surface p-3 font-mono text-xs text-cream placeholder-cream-muted/40 focus:border-limepulse/60 focus:outline-none"
-          ></textarea>
-        </div>
 
-        <!-- INTERACTIVE COLUMN MAPPING BAR (Revealed after parsing/detecting) -->
-        <div id="columnMappingPanel" class="hidden rounded-xl border border-taupe/45 bg-obsidian-surface p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-limepulse">Pemetaan Kolom Terdeteksi</span>
-            <span id="detectedRowsBadge" class="font-mono text-[10px] text-cream-muted">0 baris valid</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">Jam Mulai / Rentang</label>
-              <select id="mapStartCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
+          <!-- Audience Preview Only Link -->
+          <div class="space-y-1.5 rounded-xl border border-limepulse/25 bg-obsidian-bg/80 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-limepulse">1. Link Audiens (Preview Only)</span>
+              <button id="previewAudienceNowBtn" type="button" class="rounded-md border border-limepulse/40 bg-limepulse/10 px-2 py-0.5 text-[10px] font-bold text-limepulse hover:bg-limepulse hover:text-obsidian-bg transition">
+                Pratinjau Layar Audiens
+              </button>
             </div>
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">Jam Selesai / Durasi</label>
-              <select id="mapEndCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">Nama Sesi / Acara *</label>
-              <select id="mapTitleCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">PIC / Lokasi / Catatan</label>
-              <select id="mapNoteCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-            <div class="col-span-2">
-              <label class="block text-[10px] text-cream-muted mb-1">Kolom Jobdesk Crew (Opsional - Otomatis jadi Markdown)</label>
-              <select id="mapJobdeskCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-          </div>
-        </div>
-
-        <button id="applyPasteBtn" type="button" class="w-full rounded-xl border border-limepulse/50 bg-limepulse/15 py-2.5 text-xs font-extrabold uppercase tracking-wider text-limepulse hover:bg-limepulse hover:text-obsidian-bg transition">
-          Terapkan ke Layar Teleprompter
-        </button>
-      </div>
-
-      <!-- 3. SIMULATION SCRUBBER & SPEED -->
-      <div class="rounded-2xl border border-obsidian-border bg-obsidian-bg/80 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-cream-muted">Mode Simulasi / Dry-Run</span>
-          <span id="simTimeReadout" class="font-mono text-xs font-bold text-cream">08:00:00</span>
-        </div>
-        <input id="simTimelineSlider" type="range" min="0" max="1439" value="480" class="w-full" />
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-1.5">
-            <button data-speed="1" class="sim-speed-btn rounded-lg border border-obsidian-border bg-obsidian-elevated px-2.5 py-1 font-mono text-[11px] font-bold text-cream-muted hover:text-cream">1x</button>
-            <button data-speed="10" class="sim-speed-btn rounded-lg border border-limepulse/50 bg-limepulse/15 px-2.5 py-1 font-mono text-[11px] font-bold text-limepulse">10x</button>
-            <button data-speed="60" class="sim-speed-btn rounded-lg border border-obsidian-border bg-obsidian-elevated px-2.5 py-1 font-mono text-[11px] font-bold text-cream-muted hover:text-cream">60x</button>
-          </div>
-          <button id="resetLiveNowBtn" type="button" class="rounded-lg border border-taupe/40 px-2.5 py-1 text-[11px] font-semibold text-cream-muted hover:text-cream transition">
-            Kembali ke Real-Time
-          </button>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- PER-SESSION MARKDOWN CREW JOBDESK & SESSION EDITOR MODAL -->
-  <div id="sessionModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-taupe/45 bg-obsidian-surface text-cream shadow-2xl">
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-obsidian-border px-6 py-4">
-        <div class="flex items-center gap-2.5">
-          <span class="h-2.5 w-2.5 rounded-full bg-limepulse"></span>
-          <h3 id="modalHeaderTitle" class="font-display text-sm font-bold uppercase tracking-widest text-cream">
-            Edit Sesi & Jobdesk Crew (Markdown)
-          </h3>
-        </div>
-        <button id="closeSessionModalBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">Jam Mulai</label>
-            <input id="modalStartInput" type="text" placeholder="08:00" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3 py-2 font-mono text-xs text-cream focus:border-limepulse focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">Jam Selesai</label>
-            <input id="modalEndInput" type="text" placeholder="08:30" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3 py-2 font-mono text-xs text-cream focus:border-limepulse focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">PIC / Ringkasan Singkat</label>
-            <input id="modalNoteInput" type="text" placeholder="Stage Manager • FOH Audio" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3 py-2 text-xs text-cream focus:border-limepulse focus:outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">Judul Sesi / Mata Acara</label>
-          <input id="modalTitleInput" type="text" placeholder="Nama Sesi Acara" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3.5 py-2.5 text-sm font-bold text-cream focus:border-limepulse focus:outline-none" />
-        </div>
-
-        <!-- Markdown Editor + Live Preview Split -->
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="text-[10px] font-bold uppercase tracking-widest text-limepulse">
-              Jobdesk Crew (Format Markdown)
-            </label>
-            <!-- Quick Markdown Formatting Toolbar -->
-            <div class="flex flex-wrap items-center gap-1">
-              <button type="button" data-md-insert="### " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-cream-muted hover:border-limepulse/50 hover:text-cream">H3</button>
-              <button type="button" data-md-insert="**Teks Tebal**" class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] font-bold text-cream-muted hover:border-limepulse/50 hover:text-cream">B</button>
-              <button type="button" data-md-insert="- [ ] " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-limepulse hover:border-limepulse/50">[ ] Checklist</button>
-              <button type="button" data-md-insert="- " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-cream-muted hover:border-limepulse/50 hover:text-cream">• List</button>
-              <button type="button" data-md-insert="> " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-cream-muted hover:border-limepulse/50 hover:text-cream">Quote</button>
+            <p class="text-[11px] text-cream-muted leading-relaxed">
+              Hanya menampilkan jadwal &amp; sesi yang sedang berlangsung. Catatan PIC, jobdesk kru, dan kontrol dikunci.
+            </p>
+            <div class="flex items-center gap-2 pt-1">
+              <input
+                id="generatedAudienceLinkInput"
+                type="text"
+                readonly
+                placeholder="Link Vercel khusus audiens..."
+                class="flex-1 rounded-xl border border-obsidian-border bg-obsidian-surface px-3 py-2 font-mono text-[11px] text-cream/90 focus:outline-none"
+              />
+              <button id="copyAudienceLinkBtn" type="button" class="rounded-xl bg-limepulse px-3.5 py-2 text-xs font-extrabold text-obsidian-bg hover:bg-limepulse-deep transition shrink-0">
+                Salin
+              </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <textarea
-              id="modalMarkdownInput"
-              rows="8"
-              placeholder="### Stage & Lighting&#10;- [ ] Cek mic wireless 1 & 2&#10;- [ ] Standby spotlight tengah&#10;**Catatan:** Tunggu aba-aba Show Director"
-              class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg p-3 font-mono text-xs text-cream placeholder-cream-muted/35 focus:border-limepulse focus:outline-none leading-relaxed"
-            ></textarea>
-
-            <div class="rounded-xl border border-obsidian-border/80 bg-obsidian-bg/60 p-3 overflow-y-auto max-h-[215px]">
-              <div class="text-[9px] font-bold uppercase tracking-widest text-cream-muted/60 mb-1.5">Live Preview</div>
-              <div id="modalMarkdownPreview" class="md-jobdesk text-xs text-cream/90">
-                <span class="text-cream-muted/50 italic">Pratinjau jobdesk crew akan tampil di sini...</span>
-              </div>
+          <!-- Crew Operational Link -->
+          <div class="space-y-1.5 rounded-xl border border-taupe/30 bg-obsidian-bg/80 p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-cream">2. Link Kru Lapangan</span>
+              <span class="rounded bg-obsidian-elevated px-1.5 py-0.5 font-mono text-[10px] text-cream-muted">?mode=crew</span>
+            </div>
+            <p class="text-[11px] text-cream-muted leading-relaxed">
+              Kru memantau sesi berjalan &amp; mencentang checklist jobdesk tanpa mengubah konfigurasi.
+            </p>
+            <div class="flex items-center gap-2 pt-1">
+              <input
+                id="generatedCrewLinkInput"
+                type="text"
+                readonly
+                placeholder="Link Vercel untuk kru..."
+                class="flex-1 rounded-xl border border-obsidian-border bg-obsidian-surface px-3 py-2 font-mono text-[11px] text-cream/90 focus:outline-none"
+              />
+              <button id="copyCrewLinkBtn" type="button" class="rounded-xl border border-taupe/60 bg-obsidian-elevated px-3.5 py-2 text-xs font-extrabold text-cream hover:border-limepulse hover:text-limepulse transition shrink-0">
+                Salin
+              </button>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Modal Footer -->
-      <div class="flex items-center justify-between border-t border-obsidian-border px-6 py-3.5 bg-obsidian-bg/60">
-        <button id="deleteSessionBtn" type="button" class="rounded-xl border border-red-900/50 bg-red-950/30 px-3.5 py-2 text-xs font-semibold text-red-300 hover:bg-red-900/50 transition">
-          Hapus Sesi
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="cancelSessionModalBtn" type="button" class="rounded-xl border border-obsidian-border px-4 py-2 text-xs font-semibold text-cream-muted hover:text-cream transition">
-            Batal
-          </button>
-          <button id="saveSessionModalBtn" type="button" class="rounded-xl bg-limepulse px-5 py-2 text-xs font-extrabold text-obsidian-bg hover:bg-limepulse-deep transition">
-            Simpan Sesi
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    (function () {
-      'use strict';
-
-      /* =====================================================================
-         1. GREEN PARTICLE DUSK ANIMATION (ENTRANCE SPLASH -> AMBIENT DUSK)
-         ===================================================================== */
-      const canvas = document.getElementById('particleDuskCanvas');
-      const ctx = canvas.getContext('2d');
-      let width = 0;
-      let height = 0;
-      let particles = [];
-      let duskEnabled = true;
-      const appStartTime = performance.now();
-      const INTRO_DURATION_MS = 4500;
-
-      function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      class DuskParticle {
-        constructor(initialSpread = true) {
-          this.reset(initialSpread);
-        }
-
-        reset(initialSpread = false) {
-          this.x = Math.random() * width;
-          this.y = initialSpread ? Math.random() * height : height + Math.random() * 40;
-          this.size = Math.random() * 2.4 + 0.7;
-          this.speedY = -(Math.random() * 0.48 + 0.16);
-          this.driftAmp = Math.random() * 0.65 + 0.15;
-          this.driftFreq = Math.random() * 0.015 + 0.004;
-          this.phase = Math.random() * Math.PI * 2;
-          this.alphaBase = Math.random() * 0.55 + 0.2;
-          const roll = Math.random();
-          if (roll < 0.72) {
-            this.color = '118, 255, 3'; // Electric Lime
-          } else if (roll < 0.92) {
-            this.color = '52, 211, 153'; // Soft Emerald Dusk
-          } else {
-            this.color = '244, 241, 234'; // Warm Cream Dust
-          }
-        }
-
-        update(t) {
-          this.y += this.speedY;
-          this.x += Math.sin(t * this.driftFreq + this.phase) * this.driftAmp;
-          if (this.y < -20) this.reset(false);
-          if (this.x < -20) this.x = width + 20;
-          if (this.x > width + 20) this.x = -20;
-        }
-
-        draw(t, intensityMultiplier) {
-          const twinkle = 0.65 + 0.35 * Math.sin(t * 0.003 + this.phase);
-          const alpha = Math.min(1, this.alphaBase * twinkle * intensityMultiplier);
-          if (alpha <= 0.01) return;
-
-          const glowRadius = this.size * 4.2;
-          const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, glowRadius);
-          grad.addColorStop(0, `rgba(${this.color}, ${alpha})`);
-          grad.addColorStop(0.45, `rgba(${this.color}, ${alpha * 0.32})`);
-          grad.addColorStop(1, `rgba(${this.color}, 0)`);
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, glowRadius, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = `rgba(${this.color}, ${Math.min(1, alpha * 1.35)})`;
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, this.size * 0.65, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      function initParticles() {
-        resizeCanvas();
-        const count = Math.min(95, Math.max(42, Math.floor((width * height) / 16000)));
-        particles = Array.from({ length: count }, () => new DuskParticle(true));
-      }
-
-      function animateParticles(now) {
-        ctx.clearRect(0, 0, width, height);
-        if (duskEnabled) {
-          const elapsed = now - appStartTime;
-          let intensity = 0.45;
-          if (elapsed < INTRO_DURATION_MS) {
-            const progress = elapsed / INTRO_DURATION_MS;
-            const easeOut = 1 - Math.pow(1 - progress, 3);
-            intensity = 1.35 - (1.35 - 0.45) * easeOut;
-          }
-          for (let i = 0; i < particles.length; i++) {
-            particles[i].update(now);
-            particles[i].draw(now, intensity);
-          }
-        }
-        requestAnimationFrame(animateParticles);
-      }
-
-      window.addEventListener('resize', resizeCanvas);
-
-      /* =====================================================================
-         2. APPLICATION STATE & PERSISTENCE (FIRESTORE + VERCEL LOCAL FALLBACK)
-         ===================================================================== */
-      const LOCAL_STORAGE_KEY = 'kabisa_rundown_teleprompter_v2';
-      let cues = []; // Starts strictly EMPTY on first open (Clean Slate)
-      let currentRundownId = 'default_rundown';
-      let savedRundownsMap = {}; // { [id]: { id, title, cues, sheetUrl, updatedAt } }
-      let offsetMinutes = 0;
-      let isClockPaused = false;
-      let isSimMode = false;
-      let simSecondsOfDay = 8 * 3600;
-      let simSpeed = 10;
-      let lastFrameTimestamp = performance.now();
-      let lastActiveIndex = -2;
-      let userManualScrollUntil = 0;
+        <!-- 1. DATABASE / SAVED RUNDOWNS MANAGER -->
+<!-- ... existing code ... -->
       let isLargeScale = false;
       let expandedJobdeskIndices = new Set();
       let editingCueIndex = -1;
+      let isCrewZeroConfigMode = false;
+      let isAudiencePreviewMode = false;
+      let isLockedByQueryParam = false;
+      let autoSyncSeconds = 60; // Default 60s auto-sync when sheet URL is active
+      let autoSyncTimerId = null;
+
+      // URL Query Parameters for Zero-Config Vercel Links (?sheet=...&gid=...&title=...&mode=crew|audience&lock=1&autoSync=60&data=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramSheetUrl = (urlParams.get('sheet') || '').trim();
+      const paramGid = (urlParams.get('gid') || '').trim();
+      const paramTitle = (urlParams.get('title') || '').trim();
+      const paramMode = (urlParams.get('mode') || '').trim().toLowerCase();
+      const paramLock = (urlParams.get('lock') || '').trim().toLowerCase();
+      const paramDataSnapshot = (urlParams.get('data') || '').trim();
+      const paramAutoSyncRaw = urlParams.get('autoSync') || urlParams.get('refresh');
+      const paramAutoSync = paramAutoSyncRaw !== null ? parseInt(paramAutoSyncRaw, 10) : 60;
 
       // Firebase / Cloud Persistence Handles
-      let db = null;
-      let auth = null;
-      let currentUser = null;
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'kabisa-rundown-teleprompter';
-
-      // DOM References
-      const emptyStateContainer = document.getElementById('emptyStateContainer');
-      const cueListEl = document.getElementById('cueList');
-      const lyricViewportEl = document.getElementById('lyricViewport');
-      const digitalClockEl = document.getElementById('digitalClock');
-      const statusPillEl = document.getElementById('statusPill');
-      const statusDotEl = document.getElementById('statusDot');
-      const statusTextEl = document.getElementById('statusText');
-      const syncStatusBadge = document.getElementById('syncStatusBadge');
-      const syncStatusDot = document.getElementById('syncStatusDot');
-      const syncStatusText = document.getElementById('syncStatusText');
-      const drawerSyncLabel = document.getElementById('drawerSyncLabel');
-      const delayResetBtn = document.getElementById('delayResetBtn');
-      const quickSimBtn = document.getElementById('quickSimBtn');
-      const quickSimLabel = document.getElementById('quickSimLabel');
-      const pausePlayBtn = document.getElementById('pausePlayBtn');
-      const pausePlayLabel = document.getElementById('pausePlayLabel');
-      const clockPlayIcon = document.getElementById('clockPlayIcon');
-      const simTimelineSlider = document.getElementById('simTimelineSlider');
-      const simTimeReadout = document.getElementById('simTimeReadout');
-      const rawSheetInput = document.getElementById('rawSheetInput');
-      const sheetUrlInput = document.getElementById('sheetUrlInput');
-      const eventTitleInput = document.getElementById('eventTitleInput');
-      const headerEventTitle = document.getElementById('headerEventTitle');
-      const dataDrawer = document.getElementById('dataDrawer');
-      const drawerBackdrop = document.getElementById('drawerBackdrop');
-      const savedRundownsList = document.getElementById('savedRundownsList');
+<!-- ... existing code ... -->
       const toastBanner = document.getElementById('toastBanner');
       const toastText = document.getElementById('toastText');
+      const crewModeBadge = document.getElementById('crewModeBadge');
+      const audienceModeBadge = document.getElementById('audienceModeBadge');
+      const exitAudiencePreviewBtn = document.getElementById('exitAudiencePreviewBtn');
+      const openDrawerBtn = document.getElementById('openDrawerBtn');
+      const floatingDockEl = document.getElementById('floatingDock');
+      const generatedCrewLinkInput = document.getElementById('generatedCrewLinkInput');
+      const generatedAudienceLinkInput = document.getElementById('generatedAudienceLinkInput');
+      const autoSyncSheetCheckbox = document.getElementById('autoSyncSheetCheckbox');
 
       // Column Mapping DOM
-      const columnMappingPanel = document.getElementById('columnMappingPanel');
-      const detectedRowsBadge = document.getElementById('detectedRowsBadge');
-      const mapStartCol = document.getElementById('mapStartCol');
-      const mapEndCol = document.getElementById('mapEndCol');
-      const mapTitleCol = document.getElementById('mapTitleCol');
-      const mapNoteCol = document.getElementById('mapNoteCol');
-      const mapJobdeskCol = document.getElementById('mapJobdeskCol');
-      let parsedGridCache = null; // { rows: string[][], headerRowIdx: number }
-
-      // Modal DOM
-      const sessionModalBackdrop = document.getElementById('sessionModalBackdrop');
-      const modalHeaderTitle = document.getElementById('modalHeaderTitle');
-      const modalStartInput = document.getElementById('modalStartInput');
-      const modalEndInput = document.getElementById('modalEndInput');
-      const modalNoteInput = document.getElementById('modalNoteInput');
-      const modalTitleInput = document.getElementById('modalTitleInput');
-      const modalMarkdownInput = document.getElementById('modalMarkdownInput');
-      const modalMarkdownPreview = document.getElementById('modalMarkdownPreview');
-      const deleteSessionBtn = document.getElementById('deleteSessionBtn');
-
-      let toastTimer = null;
-      function showToast(message) {
-        toastText.textContent = message;
-        toastBanner.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastBanner.classList.add('hidden');
-        }, 3400);
+<!-- ... existing code ... -->
+      /* =====================================================================
+         2B. CREW & AUDIENCE ZERO-CONFIG MODES + VERCEL SHARE LINK GENERATOR
+         ===================================================================== */
+      function encodeAudienceSnapshot(cueItems) {
+        if (!Array.isArray(cueItems) || !cueItems.length) return '';
+        try {
+          // Strip internal PIC notes & crew jobdesk markdown for audience privacy
+          const compact = cueItems.map((c) => [c.startSec, c.endSec, c.title]);
+          const jsonStr = JSON.stringify(compact);
+          const bytes = new TextEncoder().encode(jsonStr);
+          let bin = '';
+          bytes.forEach((b) => {
+            bin += String.fromCharCode(b);
+          });
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (e) {
+          return '';
+        }
       }
 
-      function updateSyncIndicator(state, label) {
-        syncStatusText.textContent = label;
-        drawerSyncLabel.textContent = label;
-        syncStatusBadge.classList.remove('hidden');
-        if (state === 'cloud') {
-          syncStatusDot.className = 'h-1.5 w-1.5 rounded-full bg-limepulse';
-        } else if (state === 'local') {
-          syncStatusDot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400';
+      function decodeAudienceSnapshot(encoded) {
+        if (!encoded) return [];
+        try {
+          let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          const parsed = JSON.parse(new TextDecoder().decode(bytes));
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter((row) => Array.isArray(row) && row.length >= 3)
+            .map((row) => ({
+              startSec: Number(row[0]) || 0,
+              endSec: Number(row[1]) || 0,
+              title: String(row[2] || 'Sesi Acara'),
+              note: '',
+              jobdeskMarkdown: ''
+            }));
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function buildShareZeroConfigUrl(targetMode = 'crew') {
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const params = new URLSearchParams();
+        params.set('mode', targetMode);
+        params.set('lock', '1');
+
+        const titleVal = eventTitleInput.value.trim();
+        if (titleVal) params.set('title', titleVal);
+
+        const sheetVal = sheetUrlInput.value.trim();
+        if (sheetVal) {
+          const gidMatch = sheetVal.match(/[#?&]gid=(\d+)/);
+          params.set('sheet', sheetVal);
+          if (gidMatch) params.set('gid', gidMatch[1]);
+          if (autoSyncSheetCheckbox && autoSyncSheetCheckbox.checked) {
+            params.set('autoSync', String(autoSyncSeconds || 60));
+          }
         } else {
-          syncStatusDot.className = 'h-1.5 w-1.5 rounded-full bg-taupe animate-pulse';
+          if (paramGid) params.set('gid', paramGid);
+          if (targetMode === 'audience' && cues.length > 0) {
+            const snapshot = encodeAudienceSnapshot(cues);
+            if (snapshot && snapshot.length <= 6000) {
+              params.set('data', snapshot);
+            }
+          }
+        }
+
+        return `${base}?${params.toString()}`;
+      }
+
+      function refreshShareLinksPreview() {
+        if (generatedCrewLinkInput) {
+          generatedCrewLinkInput.value = buildShareZeroConfigUrl('crew');
+        }
+        if (generatedAudienceLinkInput) {
+          generatedAudienceLinkInput.value = buildShareZeroConfigUrl('audience');
         }
       }
 
-      function readLocalStore() {
-        try {
-          const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-          if (!raw) return null;
-          return JSON.parse(raw);
-        } catch (e) {
-          return null;
+      function applyCrewZeroConfigMode(active) {
+        isCrewZeroConfigMode = Boolean(active);
+        if (isCrewZeroConfigMode) {
+          isAudiencePreviewMode = false;
+          audienceModeBadge.classList.add('hidden');
+          audienceModeBadge.classList.remove('inline-flex');
+          exitAudiencePreviewBtn.classList.add('hidden');
+          exitAudiencePreviewBtn.classList.remove('inline-flex');
+
+          crewModeBadge.classList.remove('hidden');
+          crewModeBadge.classList.add('inline-flex');
+          openDrawerBtn.classList.add('hidden');
+          if (floatingDockEl) floatingDockEl.classList.remove('hidden');
+          document.querySelectorAll('.admin-only-control').forEach((el) => el.classList.add('hidden'));
+          closeDrawer();
+        } else if (!isAudiencePreviewMode) {
+          crewModeBadge.classList.add('hidden');
+          crewModeBadge.classList.remove('inline-flex');
+          openDrawerBtn.classList.remove('hidden');
+          if (floatingDockEl) floatingDockEl.classList.remove('hidden');
+          document.querySelectorAll('.admin-only-control').forEach((el) => el.classList.remove('hidden'));
         }
+        renderCueElements();
       }
 
-      function writeLocalStore(payload) {
-        try {
-          window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
-        } catch (e) {
-          // Ignore storage quota issues gracefully
+      function applyAudiencePreviewMode(active, locked = false) {
+        isAudiencePreviewMode = Boolean(active);
+        if (isAudiencePreviewMode) {
+          isCrewZeroConfigMode = false;
+          if (isSimMode) {
+            setSimulationMode(false);
+          }
+          crewModeBadge.classList.add('hidden');
+          crewModeBadge.classList.remove('inline-flex');
+
+          audienceModeBadge.classList.remove('hidden');
+          audienceModeBadge.classList.add('inline-flex');
+
+          // Hide configuration drawer & entire floating dock so audience cannot alter time/offset/settings
+          openDrawerBtn.classList.add('hidden');
+          if (floatingDockEl) floatingDockEl.classList.add('hidden');
+          document.querySelectorAll('.admin-only-control').forEach((el) => el.classList.add('hidden'));
+          closeDrawer();
+
+          if (!locked && !isLockedByQueryParam) {
+            exitAudiencePreviewBtn.classList.remove('hidden');
+            exitAudiencePreviewBtn.classList.add('inline-flex');
+          } else {
+            exitAudiencePreviewBtn.classList.add('hidden');
+            exitAudiencePreviewBtn.classList.remove('inline-flex');
+          }
+        } else {
+          audienceModeBadge.classList.add('hidden');
+          audienceModeBadge.classList.remove('inline-flex');
+          exitAudiencePreviewBtn.classList.add('hidden');
+          exitAudiencePreviewBtn.classList.remove('inline-flex');
+          openDrawerBtn.classList.remove('hidden');
+          if (floatingDockEl) floatingDockEl.classList.remove('hidden');
+          document.querySelectorAll('.admin-only-control').forEach((el) => el.classList.remove('hidden'));
         }
+        lastActiveIndex = -2;
+        renderCueElements();
+      }
+
+      function configureAutoSyncInterval(intervalSec) {
+        if (autoSyncTimerId) {
+          clearInterval(autoSyncTimerId);
+          autoSyncTimerId = null;
+        }
+        autoSyncSeconds = intervalSec > 0 ? intervalSec : 0;
+        if (autoSyncSheetCheckbox) {
+          autoSyncSheetCheckbox.checked = autoSyncSeconds > 0;
+        }
+        if (autoSyncSeconds > 0 && sheetUrlInput.value.trim()) {
+          autoSyncTimerId = setInterval(() => {
+            fetchGoogleSheetsData(true);
+          }, autoSyncSeconds * 1000);
+        }
+        refreshShareLinksPreview();
       }
 
       async function persistCurrentRundown(customId = null, silent = false) {
@@ -963,52 +323,10 @@
           rundowns: savedRundownsMap
         });
         renderSavedRundownsList();
+        refreshShareLinksPreview();
 
         if (db && currentUser) {
-          try {
-            updateSyncIndicator('syncing', 'Menyimpan...');
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'rundowns', targetId);
-            await setDoc(docRef, {
-              id: targetId,
-              title: record.title,
-              sheetUrl: record.sheetUrl,
-              cuesJson: JSON.stringify(record.cues),
-              updatedAt: record.updatedAt
-            });
-            updateSyncIndicator('cloud', 'Saved to Cloud');
-            if (!silent) showToast(`Tersimpan ke Cloud: ${title}`);
-          } catch (err) {
-            updateSyncIndicator('local', 'Saved Locally');
-            if (!silent) showToast(`Tersimpan di Browser: ${title}`);
-          }
-        } else {
-          updateSyncIndicator('local', 'Saved Locally');
-          if (!silent) showToast(`Tersimpan di Browser: ${title}`);
-        }
-      }
-
-      async function deleteSavedRundown(id) {
-        delete savedRundownsMap[id];
-        if (currentRundownId === id) {
-          currentRundownId = `rundown_${Date.now()}`;
-        }
-        writeLocalStore({
-          activeId: currentRundownId,
-          rundowns: savedRundownsMap
-        });
-        renderSavedRundownsList();
-
-        if (db && currentUser) {
-          try {
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'rundowns', id);
-            await deleteDoc(docRef);
-          } catch (e) {
-            // Ignore remote delete error if offline
-          }
-        }
-        showToast('Rundown dihapus dari penyimpanan');
-      }
-
+<!-- ... existing code ... -->
       function loadRundownRecord(record) {
         if (!record) return;
         currentRundownId = record.id;
@@ -1018,6 +336,7 @@
         sheetUrlInput.value = record.sheetUrl || '';
         expandedJobdeskIndices.clear();
         renderCueElements();
+        refreshShareLinksPreview();
         lastActiveIndex = -2;
         writeLocalStore({
           activeId: currentRundownId,
@@ -1027,702 +346,12 @@
       }
 
       function renderSavedRundownsList() {
-        const items = Object.values(savedRundownsMap).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        if (!items.length) {
-          savedRundownsList.innerHTML =
-            '<p class="text-[11px] text-cream-muted/60 italic py-1">Belum ada rundown tersimpan.</p>';
-          return;
-        }
-
-        savedRundownsList.innerHTML = '';
-        items.forEach((item) => {
-          const isCurrent = item.id === currentRundownId;
-          const row = document.createElement('div');
-          row.className = `flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
-            isCurrent
-              ? 'border-limepulse/45 bg-limepulse/10 text-cream'
-              : 'border-obsidian-border bg-obsidian-surface/80 text-cream-muted hover:border-taupe/50 hover:text-cream'
-          }`;
-
-          const dateStr = item.updatedAt
-            ? new Date(item.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-            : '';
-
-          row.innerHTML = `
-            <button type="button" class="load-rundown-btn flex-1 text-left min-w-0">
-              <div class="truncate font-bold ${isCurrent ? 'text-limepulse' : 'text-cream'}">${escapeHtml(item.title || 'Tanpa Judul')}</div>
-              <div class="text-[10px] text-cream-muted">${(item.cues || []).length} sesi ${dateStr ? `• ${dateStr}` : ''}</div>
-            </button>
-            <button type="button" class="del-rundown-btn rounded-lg p-1 text-cream-muted hover:bg-red-950/60 hover:text-red-300 transition" title="Hapus">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14H6L5 6"></path>
-              </svg>
-            </button>
-          `;
-
-          row.querySelector('.load-rundown-btn').addEventListener('click', () => {
-            loadRundownRecord(item);
-            showToast(`Memuat: ${item.title}`);
-          });
-
-          row.querySelector('.del-rundown-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            deleteSavedRundown(item.id);
-          });
-
-          savedRundownsList.appendChild(row);
-        });
-      }
-
-      async function initDatabasePersistence() {
-        // Hydrate from localStorage first for instant zero-flicker startup
-        const localData = readLocalStore();
-        if (localData && localData.rundowns) {
-          savedRundownsMap = localData.rundowns;
-          const activeRec = savedRundownsMap[localData.activeId] || Object.values(savedRundownsMap)[0];
-          if (activeRec && Array.isArray(activeRec.cues) && activeRec.cues.length > 0) {
-            loadRundownRecord(activeRec);
-            updateSyncIndicator('local', 'Saved Locally');
-          } else {
-            renderSavedRundownsList();
-          }
-        } else {
-          renderSavedRundownsList();
-        }
-
-        // Initialize Firebase Firestore if configuration is available in runtime environment
-        try {
-          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-            const firebaseConfig = JSON.parse(__firebase_config);
-            const app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-              await signInAnonymously(auth);
-            }
-
-            onAuthStateChanged(auth, (user) => {
-              if (!user) return;
-              currentUser = user;
-              updateSyncIndicator('cloud', 'Cloud Ready');
-
-              const colRef = collection(db, 'artifacts', appId, 'users', user.uid, 'rundowns');
-              onSnapshot(
-                colRef,
-                (snapshot) => {
-                  let hasCloudUpdates = false;
-                  snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    let parsedCues = [];
-                    try {
-                      parsedCues = data.cuesJson ? JSON.parse(data.cuesJson) : [];
-                    } catch (e) {
-                      parsedCues = [];
-                    }
-                    const existing = savedRundownsMap[docSnap.id];
-                    if (!existing || (data.updatedAt || 0) >= (existing.updatedAt || 0)) {
-                      savedRundownsMap[docSnap.id] = {
-                        id: docSnap.id,
-                        title: data.title || 'Rundown Cloud',
-                        sheetUrl: data.sheetUrl || '',
-                        cues: parsedCues,
-                        updatedAt: data.updatedAt || Date.now()
-                      };
-                      hasCloudUpdates = true;
-                    }
-                  });
-
-                  if (hasCloudUpdates) {
-                    writeLocalStore({ activeId: currentRundownId, rundowns: savedRundownsMap });
-                    renderSavedRundownsList();
-                    if (cues.length === 0 && savedRundownsMap[currentRundownId]?.cues?.length > 0) {
-                      loadRundownRecord(savedRundownsMap[currentRundownId]);
-                    }
-                  }
-                  updateSyncIndicator('cloud', 'Saved to Cloud');
-                },
-                () => {
-                  updateSyncIndicator('local', 'Saved Locally');
-                }
-              );
-            });
-          } else {
-            updateSyncIndicator('local', 'Local Storage');
-          }
-        } catch (err) {
-          updateSyncIndicator('local', 'Local Storage');
-        }
-      }
-
-      /* =====================================================================
-         3. UNIVERSAL GOOGLE SHEETS & DELIMITED TEXT PARSER
-         ===================================================================== */
-      function normalizeTimeToken(raw) {
-        if (raw === null || raw === undefined) return null;
-        const str = String(raw).trim();
-        if (!str) return null;
-
-        // Excel / Google Sheets decimal time serial (e.g., 0.333333 -> 08:00)
-        if (/^0?\.\d+$/.test(str)) {
-          const val = parseFloat(str);
-          if (val >= 0 && val < 1) {
-            return Math.round(val * 86400);
-          }
-        }
-
-        // Remove common Indonesian/English timezone suffixes (WIB, WITA, WIT, Jam, Pukul)
-        const cleaned = str
-          .replace(/\b(wib|wita|wit|pukul|jam)\b/gi, '')
-          .replace(/\./g, ':')
-          .trim();
-
-        // Match HH:MM(:SS) with optional AM/PM
-        const match = cleaned.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?$/i);
-        if (!match) return null;
-
-        let h = parseInt(match[1], 10);
-        const m = parseInt(match[2], 10);
-        const s = match[3] ? parseInt(match[3], 10) : 0;
-        const mer = match[4] ? match[4].toLowerCase() : null;
-
-        if (mer === 'pm' && h < 12) h += 12;
-        if (mer === 'am' && h === 12) h = 0;
-        if (h > 23 || m > 59 || s > 59) return null;
-
-        return h * 3600 + m * 60 + s;
-      }
-
-      function parseTimeRangeOrSingle(cellText) {
-        if (!cellText) return { start: null, end: null };
-        const str = String(cellText).trim();
-
-        // Check if cell contains a time range like "08:00 - 09:30" or "08.00 s/d 09.30"
-        const rangeParts = str.split(/\s*(?:-|–|—|to|s\/d|sd|~)\s*/i);
-        if (rangeParts.length === 2) {
-          const s = normalizeTimeToken(rangeParts[0]);
-          const e = normalizeTimeToken(rangeParts[1]);
-          if (s !== null && e !== null) {
-            return { start: s, end: e };
-          }
-        }
-
-        const single = normalizeTimeToken(str);
-        return { start: single, end: null };
-      }
-
-      function parseDurationToSeconds(cellText) {
-        if (!cellText) return null;
-        const str = String(cellText).trim().toLowerCase();
-        // Pure integer treated as minutes (e.g., "30" -> 30 mins)
-        if (/^\d{1,3}$/.test(str)) {
-          const mins = parseInt(str, 10);
-          if (mins > 0 && mins <= 600) return mins * 60;
-        }
-        // "30m", "30 menit", "1 jam 15 menit", "1h 30m"
-        let totalSec = 0;
-        const hrMatch = str.match(/(\d+(?:[.,]\d+)?)\s*(?:j|jam|h|hr|hrs|hour|hours)\b/);
-        const minMatch = str.match(/(\d+)\s*(?:m|mnt|menit|min|mins|minute|minutes)\b/);
-        if (hrMatch) totalSec += Math.round(parseFloat(hrMatch[1].replace(',', '.')) * 3600);
-        if (minMatch) totalSec += parseInt(minMatch[1], 10) * 60;
-        return totalSec > 0 ? totalSec : null;
-      }
-
-      function formatSecondsHHMM(sec) {
-        const normalized = ((Math.floor(sec) % 86400) + 86400) % 86400;
-        const h = String(Math.floor(normalized / 3600)).padStart(2, '0');
-        const m = String(Math.floor((normalized % 3600) / 60)).padStart(2, '0');
-        return `${h}:${m}`;
-      }
-
-      function formatSecondsHHMMSS(sec) {
-        const normalized = ((Math.floor(sec) % 86400) + 86400) % 86400;
-        const h = String(Math.floor(normalized / 3600)).padStart(2, '0');
-        const m = String(Math.floor((normalized % 3600) / 60)).padStart(2, '0');
-        const s = String(normalized % 60).padStart(2, '0');
-        return `${h}:${m}:${s}`;
-      }
-
-      function formatCountdown(remainingSec) {
-        const clamped = Math.max(0, Math.ceil(remainingSec));
-        const m = Math.floor(clamped / 60);
-        const s = clamped % 60;
-        if (m >= 60) {
-          const h = Math.floor(m / 60);
-          const remM = m % 60;
-          return `-${h}j ${String(remM).padStart(2, '0')}m`;
-        }
-        return `-${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-
-      // RFC-4180 Compliant Delimited Table Parser (handles multi-line quoted cells from Google Sheets)
-      function parseDelimitedGrid(rawText) {
-        const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-        if (!text) return [];
-
-        // Auto-detect delimiter from top non-empty lines (outside quotes)
-        const sample = text.slice(0, 2000);
-        let tabCount = 0;
-        let commaCount = 0;
-        let semiCount = 0;
-        let pipeCount = 0;
-        let inQ = false;
-        for (let i = 0; i < sample.length; i++) {
-          const c = sample[i];
-          if (c === '"') inQ = !inQ;
-          else if (!inQ) {
-            if (c === '\t') tabCount++;
-            else if (c === ',') commaCount++;
-            else if (c === ';') semiCount++;
-            else if (c === '|') pipeCount++;
-          }
-        }
-
-        let delimiter = '\t';
-        const maxDelim = Math.max(tabCount, commaCount, semiCount, pipeCount);
-        if (maxDelim === 0) delimiter = '\t';
-        else if (tabCount === maxDelim) delimiter = '\t';
-        else if (semiCount === maxDelim) delimiter = ';';
-        else if (pipeCount === maxDelim) delimiter = '|';
-        else delimiter = ',';
-
-        const rows = [];
-        let currentRow = [];
-        let currentCell = '';
-        let inQuotes = false;
-
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          const next = text[i + 1];
-
-          if (inQuotes) {
-            if (ch === '"' && next === '"') {
-              currentCell += '"';
-              i++;
-            } else if (ch === '"') {
-              inQuotes = false;
-            } else {
-              currentCell += ch;
-            }
-          } else {
-            if (ch === '"') {
-              inQuotes = true;
-            } else if (ch === delimiter) {
-              currentRow.push(currentCell.trim());
-              currentCell = '';
-            } else if (ch === '\n') {
-              currentRow.push(currentCell.trim());
-              if (currentRow.some((cell) => cell !== '')) {
-                rows.push(currentRow);
-              }
-              currentRow = [];
-              currentCell = '';
-            } else {
-              currentCell += ch;
-            }
-          }
-        }
-
-        currentRow.push(currentCell.trim());
-        if (currentRow.some((cell) => cell !== '')) {
-          rows.push(currentRow);
-        }
-
-        return rows;
-      }
-
-      function detectHeaderAndColumns(rows) {
-        if (!rows || !rows.length) return null;
-        const maxCols = rows.reduce((max, r) => Math.max(max, r.length), 0);
-
-        // Find header row in top 12 rows using common Indonesian & English rundown keywords
-        let headerRowIdx = -1;
-        const headerKeywords = /(waktu|jam|mulai|start|time|selesai|end|durasi|duration|sesi|acara|kegiatan|agenda|aktivitas|session|activity|pic|talent|lokasi|stage|catatan|keterangan|jobdesk|crew|notes)/i;
-
-        for (let r = 0; r < Math.min(12, rows.length); r++) {
-          const matches = rows[r].filter((cell) => headerKeywords.test(cell)).length;
-          // Ensure this row doesn't already look like a data row starting with a clock timestamp
-          const hasClock = rows[r].some((cell) => parseTimeRangeOrSingle(cell).start !== null);
-          if (matches >= 2 && !hasClock) {
-            headerRowIdx = r;
-            break;
-          }
-        }
-
-        const headers = Array.from({ length: maxCols }, (_, colIdx) => {
-          if (headerRowIdx !== -1 && rows[headerRowIdx][colIdx]) {
-            return rows[headerRowIdx][colIdx];
-          }
-          return `Kolom ${colIdx + 1}`;
-        });
-
-        let startCol = -1;
-        let endCol = -1;
-        let titleCol = -1;
-        let noteCol = -1;
-        let jobdeskCol = -1;
-
-        // 1. Match by Header Keywords first
-        if (headerRowIdx !== -1) {
-          headers.forEach((h, idx) => {
-            const lower = h.toLowerCase();
-            if (startCol === -1 && /(mulai|start|waktu|jam|time|pukul)/.test(lower) && !/(selesai|end|akhir)/.test(lower)) {
-              startCol = idx;
-            } else if (endCol === -1 && /(selesai|end|akhir|until|sampai|durasi|duration)/.test(lower)) {
-              endCol = idx;
-            } else if (titleCol === -1 && /(sesi|acara|kegiatan|agenda|aktivitas|session|activity|segment|mata acara|judul|title)/.test(lower)) {
-              titleCol = idx;
-            } else if (jobdeskCol === -1 && /(jobdesk|job desc|tugas|crew|checklist|detail|teknis|cue)/.test(lower)) {
-              jobdeskCol = idx;
-            } else if (noteCol === -1 && /(pic|penanggung|talent|pengisi|lokasi|stage|panggung|catatan|keterangan|notes|remarks)/.test(lower)) {
-              noteCol = idx;
-            }
-          });
-        }
-
-        // 2. Fallback heuristic by scanning actual data rows
-        const dataStart = headerRowIdx + 1;
-        const sampleRows = rows.slice(dataStart, dataStart + 15);
-
-        if (startCol === -1) {
-          for (let c = 0; c < maxCols; c++) {
-            const timeHits = sampleRows.filter((r) => parseTimeRangeOrSingle(r[c]).start !== null).length;
-            if (timeHits >= 1) {
-              startCol = c;
-              break;
-            }
-          }
-        }
-
-        if (endCol === -1) {
-          for (let c = 0; c < maxCols; c++) {
-            if (c === startCol) continue;
-            const timeOrDurHits = sampleRows.filter(
-              (r) => parseTimeRangeOrSingle(r[c]).start !== null || parseDurationToSeconds(r[c]) !== null
-            ).length;
-            if (timeOrDurHits >= 1) {
-              endCol = c;
-              break;
-            }
-          }
-        }
-
-        if (titleCol === -1) {
-          // Pick text column with longest average string length that isn't time/duration
-          let bestCol = -1;
-          let bestAvgLen = 0;
-          for (let c = 0; c < maxCols; c++) {
-            if (c === startCol || c === endCol) continue;
-            const texts = sampleRows.map((r) => r[c] || '').filter(Boolean);
-            if (!texts.length) continue;
-            const avgLen = texts.reduce((sum, t) => sum + t.length, 0) / texts.length;
-            if (avgLen > bestAvgLen) {
-              bestAvgLen = avgLen;
-              bestCol = c;
-            }
-          }
-          titleCol = bestCol !== -1 ? bestCol : Math.min(maxCols - 1, (endCol !== -1 ? endCol : startCol) + 1);
-        }
-
-        if (noteCol === -1) {
-          for (let c = 0; c < maxCols; c++) {
-            if (c !== startCol && c !== endCol && c !== titleCol && c !== jobdeskCol) {
-              noteCol = c;
-              break;
-            }
-          }
-        }
-
-        return {
-          rows,
-          headerRowIdx,
-          headers,
-          mapping: { startCol, endCol, titleCol, noteCol, jobdeskCol }
-        };
-      }
-
-      function populateMappingDropdowns(detection) {
-        const { headers, mapping } = detection;
-        const selects = [
-          { el: mapStartCol, val: mapping.startCol, allowNone: false },
-          { el: mapEndCol, val: mapping.endCol, allowNone: true },
-          { el: mapTitleCol, val: mapping.titleCol, allowNone: false },
-          { el: mapNoteCol, val: mapping.noteCol, allowNone: true },
-          { el: mapJobdeskCol, val: mapping.jobdeskCol, allowNone: true }
-        ];
-
-        selects.forEach(({ el, val, allowNone }) => {
-          el.innerHTML = '';
-          if (allowNone) {
-            const noneOpt = document.createElement('option');
-            noneOpt.value = '-1';
-            noneOpt.textContent = '— Tidak Ada / Otomatis —';
-            el.appendChild(noneOpt);
-          }
-          headers.forEach((h, idx) => {
-            const opt = document.createElement('option');
-            opt.value = String(idx);
-            opt.textContent = `${String.fromCharCode(65 + idx)}: ${h}`;
-            el.appendChild(opt);
-          });
-          el.value = String(val);
-        });
-
-        columnMappingPanel.classList.remove('hidden');
-      }
-
-      function buildCuesFromGrid(detection, customMapping = null) {
-        const { rows, headerRowIdx } = detection;
-        const m = customMapping || detection.mapping;
-        const parsedCues = [];
-        let rollingTimeSec = 8 * 3600; // Default 08:00 if sheet only provides durations
-
-        for (let r = headerRowIdx + 1; r < rows.length; r++) {
-          const row = rows[r];
-          const titleRaw = m.titleCol >= 0 ? (row[m.titleCol] || '').trim() : '';
-          const startCell = m.startCol >= 0 ? (row[m.startCol] || '').trim() : '';
-          const endCell = m.endCol >= 0 ? (row[m.endCol] || '').trim() : '';
-          const noteRaw = m.noteCol >= 0 ? (row[m.noteCol] || '').trim() : '';
-          const jobdeskRaw = m.jobdeskCol >= 0 ? (row[m.jobdeskCol] || '').trim() : '';
-
-          if (!titleRaw && !startCell) continue;
-
-          const parsedStartRange = parseTimeRangeOrSingle(startCell);
-          let startSec = parsedStartRange.start;
-          let endSec = parsedStartRange.end;
-
-          // If start cell was a duration rather than clock time
-          if (startSec === null) {
-            const startDur = parseDurationToSeconds(startCell);
-            if (startDur !== null && titleRaw) {
-              startSec = rollingTimeSec;
-              endSec = startSec + startDur;
-            }
-          }
-
-          if (startSec === null) continue; // Skip non-schedule section banners
-
-          if (endSec === null && endCell) {
-            const parsedEnd = parseTimeRangeOrSingle(endCell);
-            if (parsedEnd.start !== null) {
-              endSec = parsedEnd.end !== null ? parsedEnd.end : parsedEnd.start;
-            } else {
-              const durSec = parseDurationToSeconds(endCell);
-              if (durSec !== null) {
-                endSec = startSec + durSec;
-              }
-            }
-          }
-
-          // Format imported jobdesk column into Markdown bullets if multiline
-          let jobdeskMarkdown = '';
-          if (jobdeskRaw) {
-            const lines = jobdeskRaw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-            jobdeskMarkdown = lines
-              .map((line) => (/^([-*#>]|\d+\.)\s/.test(line) ? line : `- [ ] ${line}`))
-              .join('\n');
-          }
-
-          parsedCues.push({
-            startSec,
-            endSec,
-            title: titleRaw || 'Sesi Tanpa Judul',
-            note: noteRaw.replace(/\n+/g, ' • '),
-            jobdeskMarkdown
-          });
-
-          rollingTimeSec = endSec !== null ? endSec : startSec + 1800;
-        }
-
-        // Fill any missing end times sequentially
-        for (let i = 0; i < parsedCues.length; i++) {
-          if (parsedCues[i].endSec === null) {
-            parsedCues[i].endSec =
-              i < parsedCues.length - 1 ? parsedCues[i + 1].startSec : parsedCues[i].startSec + 1800;
-          }
-          if (parsedCues[i].endSec <= parsedCues[i].startSec) {
-            parsedCues[i].endSec += 86400;
-          }
-        }
-
-        return parsedCues;
-      }
-
-      /* =====================================================================
-         4. LIGHTWEIGHT SECURE MARKDOWN RENDERER (WITH INTERACTIVE CHECKBOXES)
-         ===================================================================== */
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function formatInlineMarkdown(escapedLine) {
-        return escapedLine
-          .replace(/`([^`]+)`/g, '<code>$1</code>')
-          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-cream">$1</strong>')
-          .replace(/\*([^*]+)\*/g, '<em class="italic text-cream/90">$1</em>');
-      }
-
-      function renderMarkdownToHtml(mdText, cueIdx = -1) {
-        if (!mdText || !mdText.trim()) return '';
-        const lines = mdText.replace(/\r\n/g, '\n').split('\n');
-        let html = '';
-        let inUl = false;
-        let inOl = false;
-        let taskLineCounter = 0;
-
-        const closeLists = () => {
-          if (inUl) {
-            html += '</ul>';
-            inUl = false;
-          }
-          if (inOl) {
-            html += '</ol>';
-            inOl = false;
-          }
-        };
-
-        lines.forEach((rawLine, lineIndex) => {
-          const line = rawLine.trim();
-          if (!line) {
-            closeLists();
-            return;
-          }
-
-          // Interactive Task Checkbox: - [ ] or - [x]
-          const taskMatch = line.match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
-          if (taskMatch) {
-            closeLists();
-            const isChecked = taskMatch[1].toLowerCase() === 'x';
-            const content = formatInlineMarkdown(escapeHtml(taskMatch[2]));
-            const currentTaskIdx = taskLineCounter++;
-            html += `
-              <label class="flex items-start gap-2.5 my-1.5 cursor-pointer select-none group/chk">
-                <input
-                  type="checkbox"
-                  data-cue-idx="${cueIdx}"
-                  data-line-idx="${lineIndex}"
-                  data-task-idx="${currentTaskIdx}"
-                  class="jobdesk-checkbox mt-0.5 h-3.5 w-3.5 rounded border-taupe bg-obsidian-bg accent-[#76FF03] cursor-pointer"
-                  ${isChecked ? 'checked' : ''}
-                />
-                <span class="${isChecked ? 'line-through text-cream-muted/60' : 'text-cream/95'} leading-snug transition">
-                  ${content}
-                </span>
-              </label>
-            `;
-            return;
-          }
-
-          // Headings
-          if (line.startsWith('### ')) {
-            closeLists();
-            html += `<h3>${formatInlineMarkdown(escapeHtml(line.slice(4)))}</h3>`;
-            return;
-          }
-          if (line.startsWith('## ')) {
-            closeLists();
-            html += `<h2>${formatInlineMarkdown(escapeHtml(line.slice(3)))}</h2>`;
-            return;
-          }
-          if (line.startsWith('# ')) {
-            closeLists();
-            html += `<h1>${formatInlineMarkdown(escapeHtml(line.slice(2)))}</h1>`;
-            return;
-          }
-
-          // Blockquote
-          if (line.startsWith('> ')) {
-            closeLists();
-            html += `<blockquote>${formatInlineMarkdown(escapeHtml(line.slice(2)))}</blockquote>`;
-            return;
-          }
-
-          // Unordered Bullet List
-          const ulMatch = line.match(/^[-*]\s+(.*)$/);
-          if (ulMatch) {
-            if (inOl) {
-              html += '</ol>';
-              inOl = false;
-            }
-            if (!inUl) {
-              html += '<ul>';
-              inUl = true;
-            }
-            html += `<li>${formatInlineMarkdown(escapeHtml(ulMatch[1]))}</li>`;
-            return;
-          }
-
-          // Ordered Numbered List
-          const olMatch = line.match(/^\d+\.\s+(.*)$/);
-          if (olMatch) {
-            if (inUl) {
-              html += '</ul>';
-              inUl = false;
-            }
-            if (!inOl) {
-              html += '<ol>';
-              inOl = true;
-            }
-            html += `<li>${formatInlineMarkdown(escapeHtml(olMatch[1]))}</li>`;
-            return;
-          }
-
-          // Standard Paragraph
-          closeLists();
-          html += `<p>${formatInlineMarkdown(escapeHtml(line))}</p>`;
-        });
-
-        closeLists();
-        return html;
-      }
-
-      function toggleJobdeskCheckbox(cueIdx, lineIdx, checked) {
-        const cue = cues[cueIdx];
-        if (!cue || !cue.jobdeskMarkdown) return;
-        const lines = cue.jobdeskMarkdown.replace(/\r\n/g, '\n').split('\n');
-        if (lines[lineIdx] !== undefined) {
-          lines[lineIdx] = lines[lineIdx].replace(
-            /^(\s*[-*]\s+\[)[ xX](\]\s+.*)$/,
-            `$1${checked ? 'x' : ' '}$2`
-          );
-          cue.jobdeskMarkdown = lines.join('\n');
-          renderCueElements();
-          persistCurrentRundown(null, true);
-        }
-      }
-
-      /* =====================================================================
-         5. RENDER LYRIC-STYLE CUES & REAL-TIME SYNC ENGINE
-         ===================================================================== */
-      function renderCueElements() {
-        if (!cues || cues.length === 0) {
-          emptyStateContainer.classList.remove('hidden');
-          cueListEl.classList.add('hidden');
-          cueListEl.innerHTML = '';
-          return;
-        }
-
-        emptyStateContainer.classList.add('hidden');
-        cueListEl.classList.remove('hidden');
-        cueListEl.innerHTML = '';
-
-        cues.forEach((cue, idx) => {
-          const item = document.createElement('article');
-          item.id = `cue-item-${idx}`;
-          item.dataset.index = String(idx);
-          item.className =
-            'lyric-line lyric-future group relative rounded-2xl border border-transparent px-4 py-3.5 sm:px-6 sm:py-5';
-
-          const hasJobdesk = Boolean(cue.jobdeskMarkdown && cue.jobdeskMarkdown.trim());
+<!-- ... existing code ... -->
+          const showInternalCrewData = !isAudiencePreviewMode;
+          const hasJobdesk = showInternalCrewData && Boolean(cue.jobdeskMarkdown && cue.jobdeskMarkdown.trim());
           const isExpanded = expandedJobdeskIndices.has(idx);
           const renderedJobdeskHtml = hasJobdesk ? renderMarkdownToHtml(cue.jobdeskMarkdown, idx) : '';
+          const allowEditControls = !isCrewZeroConfigMode && !isAudiencePreviewMode;
 
           item.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
@@ -1735,8 +364,8 @@
                 <span class="cue-time font-mono text-xs sm:text-sm font-bold tracking-wider text-cream-muted">
                   ${formatSecondsHHMM(cue.startSec)} — ${formatSecondsHHMM(cue.endSec)}
                 </span>
-                <span class="cue-badge hidden rounded-full bg-limepulse px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-obsidian-bg">
-                  ON STAGE
+                <span class="cue-state-pill rounded-full border border-obsidian-border bg-obsidian-elevated/75 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-cream-muted">
+                  BERIKUTNYA
                 </span>
               </div>
 
@@ -1745,43 +374,47 @@
                   -00:00
                 </span>
 
-                <!-- Toggle Jobdesk Visibility on Inactive Cues -->
+                <!-- Toggle Jobdesk Visibility on Inactive Cues (Hidden in Audience Mode) -->
                 ${
                   hasJobdesk
                     ? `<button type="button" class="toggle-jobdesk-btn inline-flex items-center gap-1 rounded-full border border-taupe/40 bg-obsidian-elevated/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cream-muted hover:border-limepulse/60 hover:text-limepulse transition" title="Lihat / Sembunyikan Jobdesk Crew">
-                        <span>Jobdesk</span>
+                        <span>${isExpanded ? 'Tutup Jobdesk' : 'Jobdesk'}</span>
                        </button>`
                     : ''
                 }
 
-                <!-- Edit Markdown Jobdesk & Session Button -->
-                <button type="button" class="edit-jobdesk-btn inline-flex items-center gap-1 rounded-full border border-obsidian-border bg-obsidian-elevated/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cream-muted opacity-80 group-hover:opacity-100 hover:border-limepulse hover:text-limepulse transition" title="Edit Sesi & Markdown Jobdesk Crew">
-                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                  </svg>
-                  <span>${hasJobdesk ? 'Edit' : '+ Jobdesk'}</span>
-                </button>
+                <!-- Edit Markdown Jobdesk & Session Button (Admin Mode Only) -->
+                ${
+                  allowEditControls
+                    ? `<button type="button" class="edit-jobdesk-btn inline-flex items-center gap-1 rounded-full border border-obsidian-border bg-obsidian-elevated/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cream-muted opacity-80 group-hover:opacity-100 hover:border-limepulse hover:text-limepulse transition" title="Edit Sesi & Markdown Jobdesk Crew">
+                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                          <path d="M12 20h9"></path>
+                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                        <span>${hasJobdesk ? 'Edit' : '+ Jobdesk'}</span>
+                       </button>`
+                    : ''
+                }
               </div>
             </div>
 
-            <h2 class="cue-title cue-title-idle cursor-pointer text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-cream leading-snug">
+            <h2 class="cue-title cue-title-idle ${isAudiencePreviewMode ? '' : 'cursor-pointer'} text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-cream leading-snug">
               ${escapeHtml(cue.title)}
             </h2>
 
             ${
-              cue.note
+              showInternalCrewData && cue.note
                 ? `<p class="cue-note mt-1.5 text-xs sm:text-sm font-medium text-cream-muted leading-relaxed">${escapeHtml(cue.note)}</p>`
                 : ''
             }
 
-            <!-- CREW JOBDESK MARKDOWN PANEL (Always visible on Active Cue, toggleable on others) -->
+            <!-- CREW JOBDESK MARKDOWN PANEL (Hidden completely in Audience Preview Mode) -->
             ${
               hasJobdesk
                 ? `<div class="cue-jobdesk-box ${isExpanded ? '' : 'hidden'} mt-3.5 rounded-xl border border-taupe/35 bg-obsidian-bg/85 px-4 py-3 text-xs sm:text-sm text-cream/90">
                     <div class="mb-1.5 flex items-center justify-between border-b border-obsidian-border/80 pb-1">
                       <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-limepulse">Crew Jobdesk</span>
-                      <span class="font-mono text-[10px] text-cream-muted">Markdown</span>
+                      <span class="font-mono text-[10px] text-cream-muted">Checklist</span>
                     </div>
                     <div class="md-jobdesk">${renderedJobdeskHtml}</div>
                    </div>`
@@ -1793,8 +426,9 @@
             </div>
           `;
 
-          // Jump to session in simulation mode when clicking session title
+          // Jump to session in simulation mode when clicking session title (Disabled in Audience Preview Mode)
           item.querySelector('.cue-title').addEventListener('click', () => {
+            if (isAudiencePreviewMode) return;
             if (!isSimMode) {
               setSimulationMode(true);
             }
@@ -1805,431 +439,87 @@
           });
 
           // Toggle Jobdesk expansion on non-active cards
-          const toggleBtn = item.querySelector('.toggle-jobdesk-btn');
-          if (toggleBtn) {
-            toggleBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              if (expandedJobdeskIndices.has(idx)) {
-                expandedJobdeskIndices.delete(idx);
-              } else {
-                expandedJobdeskIndices.add(idx);
-              }
-              renderCueElements();
-            });
-          }
+<!-- ... existing code ... -->
+        const cardNodes = cueListEl.querySelectorAll('.cue-card');
+        cardNodes.forEach((card, idx) => {
+          const isPast = activeIdx !== -1 ? idx < activeIdx : (nextIdx === -1 && cues.length > 0);
+          const isActive = idx === activeIdx;
 
-          // Open Per-Session Markdown Jobdesk Modal
-          item.querySelector('.edit-jobdesk-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            openSessionModal(idx);
-          });
+          const starEl = card.querySelector('.cue-star');
+          const timeEl = card.querySelector('.cue-time');
+          const statePillEl = card.querySelector('.cue-state-pill');
+          const countdownEl = card.querySelector('.cue-countdown');
+          const titleEl = card.querySelector('.cue-title');
+          const jobdeskBoxEl = card.querySelector('.cue-jobdesk-box');
+          const progressWrap = card.querySelector('.cue-progress-wrap');
+          const progressBar = card.querySelector('.cue-progress-bar');
 
-          // Wire up interactive checkboxes inside rendered Markdown
-          item.querySelectorAll('.jobdesk-checkbox').forEach((chk) => {
-            chk.addEventListener('click', (e) => e.stopPropagation());
-            chk.addEventListener('change', (e) => {
-              const cIdx = parseInt(e.target.dataset.cueIdx, 10);
-              const lIdx = parseInt(e.target.dataset.lineIdx, 10);
-              toggleJobdeskCheckbox(cIdx, lIdx, e.target.checked);
-            });
-          });
+          card.classList.remove('cue-active', 'cue-past', 'cue-upcoming');
 
-          cueListEl.appendChild(item);
-        });
-      }
-
-      function centerActiveCue(index, smooth = true) {
-        const target = document.getElementById(`cue-item-${index}`);
-        if (!target) return;
-        const containerHeight = lyricViewportEl.clientHeight;
-        const targetTop = target.offsetTop;
-        const targetHeight = target.offsetHeight;
-        const scrollTo = targetTop - containerHeight / 2 + targetHeight / 2;
-        lyricViewportEl.scrollTo({
-          top: Math.max(0, scrollTo),
-          behavior: smooth ? 'smooth' : 'auto'
-        });
-      }
-
-      function getEffectiveTimeSeconds() {
-        if (isSimMode) {
-          return simSecondsOfDay;
-        }
-        const now = new Date();
-        return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      }
-
-      function updateTeleprompterTick(now) {
-        const dt = (now - lastFrameTimestamp) / 1000;
-        lastFrameTimestamp = now;
-
-        if (!isClockPaused && isSimMode) {
-          simSecondsOfDay = (simSecondsOfDay + dt * simSpeed) % 86400;
-          simTimelineSlider.value = String(Math.floor(simSecondsOfDay / 60));
-        }
-
-        const rawSec = getEffectiveTimeSeconds();
-        const effectiveSec = rawSec - offsetMinutes * 60;
-
-        digitalClockEl.textContent = formatSecondsHHMMSS(rawSec);
-        simTimeReadout.textContent = formatSecondsHHMMSS(simSecondsOfDay);
-
-        if (!cues.length) {
-          requestAnimationFrame(updateTeleprompterTick);
-          return;
-        }
-
-        let activeIdx = -1;
-        let nextUpcomingIdx = -1;
-
-        for (let i = 0; i < cues.length; i++) {
-          if (effectiveSec >= cues[i].startSec && effectiveSec < cues[i].endSec) {
-            activeIdx = i;
-            break;
-          }
-          if (effectiveSec < cues[i].startSec && nextUpcomingIdx === -1) {
-            nextUpcomingIdx = i;
-          }
-        }
-
-        for (let i = 0; i < cues.length; i++) {
-          const el = document.getElementById(`cue-item-${i}`);
-          if (!el) continue;
-
-          const timeEl = el.querySelector('.cue-time');
-          const badgeEl = el.querySelector('.cue-badge');
-          const starEl = el.querySelector('.cue-star');
-          const countdownEl = el.querySelector('.cue-countdown');
-          const titleEl = el.querySelector('.cue-title');
-          const noteEl = el.querySelector('.cue-note');
-          const jobdeskBox = el.querySelector('.cue-jobdesk-box');
-          const progressWrap = el.querySelector('.cue-progress-wrap');
-          const progressBar = el.querySelector('.cue-progress-bar');
-
-          const dispStart = formatSecondsHHMM(cues[i].startSec + offsetMinutes * 60);
-          const dispEnd = formatSecondsHHMM(cues[i].endSec + offsetMinutes * 60);
-          timeEl.textContent = `${dispStart} — ${dispEnd}`;
-
-          el.classList.remove(
-            'lyric-past',
-            'lyric-active',
-            'lyric-next',
-            'lyric-future',
-            'border-taupe/50',
-            'bg-obsidian-surface/85',
-            'shadow-[0_0_50px_rgba(118,255,3,0.07)]'
-          );
-
-          if (i === activeIdx) {
-            el.classList.add(
-              'lyric-active',
-              'border-taupe/50',
-              'bg-obsidian-surface/85',
-              'shadow-[0_0_50px_rgba(118,255,3,0.07)]'
-            );
-            badgeEl.classList.remove('hidden');
+          if (isActive) {
+            card.classList.add('cue-active');
             starEl.classList.remove('hidden');
+            timeEl.classList.replace('text-cream-muted', 'text-limepulse');
+
+            if (statePillEl) {
+              statePillEl.textContent = isAudiencePreviewMode ? 'BERLANGSUNG' : 'ON STAGE';
+              statePillEl.className = 'cue-state-pill rounded-full bg-limepulse px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-obsidian-bg';
+            }
+
             countdownEl.classList.remove('hidden');
             progressWrap.classList.remove('hidden');
 
-            // Automatically reveal Crew Jobdesk on the live active session
-            if (jobdeskBox) {
-              jobdeskBox.classList.remove('hidden');
+            if (jobdeskBoxEl && !isAudiencePreviewMode) {
+              jobdeskBoxEl.classList.remove('hidden');
             }
 
-            timeEl.classList.remove('text-cream-muted');
-            timeEl.classList.add('text-limepulse');
+            titleEl.className = `cue-title ${isAudiencePreviewMode ? '' : 'cursor-pointer'} font-extrabold tracking-tight text-cream leading-tight ${
+              isLargeScale ? 'text-3xl sm:text-5xl md:text-6xl' : 'text-2xl sm:text-4xl md:text-[2.65rem]'
+            }`;
 
-            titleEl.classList.remove('cue-title-idle', 'text-xl', 'sm:text-2xl', 'md:text-3xl');
-            titleEl.classList.add('cue-title-active', 'text-2xl', 'sm:text-4xl', 'md:text-5xl', 'font-extrabold', 'text-cream');
+            const cue = cues[idx];
+            const duration = Math.max(1, cue.endSec - cue.startSec);
+            const elapsed = Math.max(0, effectiveSec - cue.startSec);
+            const remaining = Math.max(0, cue.endSec - effectiveSec);
+            const pct = Math.min(100, Math.max(0, (elapsed / duration) * 100));
 
-            if (noteEl) {
-              noteEl.classList.remove('text-cream-muted');
-              noteEl.classList.add('text-cream/90');
-            }
-
-            const totalDur = Math.max(1, cues[i].endSec - cues[i].startSec);
-            const elapsed = Math.max(0, effectiveSec - cues[i].startSec);
-            const remaining = Math.max(0, cues[i].endSec - effectiveSec);
-            const pct = Math.min(100, Math.max(0, (elapsed / totalDur) * 100));
-
-            countdownEl.textContent = formatCountdown(remaining);
+            countdownEl.textContent = `-${formatRemainingMMSS(remaining)}`;
             progressBar.style.width = `${pct.toFixed(1)}%`;
           } else {
-            badgeEl.classList.add('hidden');
             starEl.classList.add('hidden');
+            timeEl.classList.replace('text-limepulse', 'text-cream-muted');
             countdownEl.classList.add('hidden');
             progressWrap.classList.add('hidden');
 
-            if (jobdeskBox) {
-              if (expandedJobdeskIndices.has(i)) {
-                jobdeskBox.classList.remove('hidden');
-              } else {
-                jobdeskBox.classList.add('hidden');
+            if (jobdeskBoxEl && !expandedJobdeskIndices.has(idx)) {
+              jobdeskBoxEl.classList.add('hidden');
+            }
+
+            if (isPast) {
+              card.classList.add('cue-past');
+              if (statePillEl) {
+                statePillEl.textContent = 'SELESAI';
+                statePillEl.className = 'cue-state-pill rounded-full border border-obsidian-border bg-obsidian-bg/60 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-cream-muted/70';
+              }
+            } else {
+              card.classList.add('cue-upcoming');
+              if (statePillEl) {
+                statePillEl.textContent = 'BERIKUTNYA';
+                statePillEl.className = 'cue-state-pill rounded-full border border-taupe/40 bg-obsidian-elevated/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-cream-muted';
               }
             }
 
-            timeEl.classList.add('text-cream-muted');
-            timeEl.classList.remove('text-limepulse');
-
-            titleEl.classList.add('cue-title-idle', 'text-xl', 'sm:text-2xl', 'md:text-3xl');
-            titleEl.classList.remove('cue-title-active', 'text-2xl', 'sm:text-4xl', 'md:text-5xl', 'font-extrabold');
-
-            if (noteEl) {
-              noteEl.classList.add('text-cream-muted');
-              noteEl.classList.remove('text-cream/90');
-            }
-
-            if (activeIdx !== -1) {
-              if (i < activeIdx) el.classList.add('lyric-past');
-              else if (i === activeIdx + 1) el.classList.add('lyric-next');
-              else el.classList.add('lyric-future');
-            } else if (nextUpcomingIdx !== -1) {
-              if (i < nextUpcomingIdx) el.classList.add('lyric-past');
-              else if (i === nextUpcomingIdx) el.classList.add('lyric-next');
-              else el.classList.add('lyric-future');
-            } else {
-              el.classList.add('lyric-past');
-            }
+            titleEl.className = `cue-title cue-title-idle ${isAudiencePreviewMode ? '' : 'cursor-pointer'} font-bold tracking-tight text-cream leading-snug ${
+              isLargeScale ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-xl sm:text-2xl md:text-3xl'
+            }`;
           }
-        }
-
-        const focusTargetIdx = activeIdx !== -1 ? activeIdx : nextUpcomingIdx !== -1 ? nextUpcomingIdx : cues.length - 1;
-        if (focusTargetIdx !== lastActiveIndex && performance.now() > userManualScrollUntil) {
-          lastActiveIndex = focusTargetIdx;
-          centerActiveCue(focusTargetIdx, true);
-        }
-
-        requestAnimationFrame(updateTeleprompterTick);
-      }
-
-      /* =====================================================================
-         6. SESSION & MARKDOWN JOBDESK MODAL HANDLERS
-         ===================================================================== */
-      function updateModalMarkdownPreview() {
-        const md = modalMarkdownInput.value;
-        if (!md.trim()) {
-          modalMarkdownPreview.innerHTML =
-            '<span class="text-cream-muted/50 italic">Pratinjau jobdesk crew akan tampil di sini...</span>';
-        } else {
-          modalMarkdownPreview.innerHTML = renderMarkdownToHtml(md, -1);
-        }
-      }
-
-      function openSessionModal(index = -1) {
-        editingCueIndex = index;
-        if (index >= 0 && cues[index]) {
-          const cue = cues[index];
-          modalHeaderTitle.textContent = `Edit Sesi #${index + 1} & Jobdesk Crew`;
-          modalStartInput.value = formatSecondsHHMM(cue.startSec);
-          modalEndInput.value = formatSecondsHHMM(cue.endSec);
-          modalTitleInput.value = cue.title || '';
-          modalNoteInput.value = cue.note || '';
-          modalMarkdownInput.value = cue.jobdeskMarkdown || '';
-          deleteSessionBtn.classList.remove('hidden');
-        } else {
-          modalHeaderTitle.textContent = 'Tambah Sesi Baru & Jobdesk Crew';
-          const lastCue = cues[cues.length - 1];
-          const defaultStart = lastCue ? lastCue.endSec : 8 * 3600;
-          modalStartInput.value = formatSecondsHHMM(defaultStart);
-          modalEndInput.value = formatSecondsHHMM(defaultStart + 1800);
-          modalTitleInput.value = '';
-          modalNoteInput.value = '';
-          modalMarkdownInput.value = '### Jobdesk Crew\n- [ ] ';
-          deleteSessionBtn.classList.add('hidden');
-        }
-        updateModalMarkdownPreview();
-        sessionModalBackdrop.classList.remove('hidden');
-        sessionModalBackdrop.classList.add('flex');
-      }
-
-      function closeSessionModal() {
-        sessionModalBackdrop.classList.add('hidden');
-        sessionModalBackdrop.classList.remove('flex');
-        editingCueIndex = -1;
-      }
-
-      modalMarkdownInput.addEventListener('input', updateModalMarkdownPreview);
-
-      document.querySelectorAll('.md-tool-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const snippet = btn.dataset.mdInsert || '';
-          const start = modalMarkdownInput.selectionStart;
-          const end = modalMarkdownInput.selectionEnd;
-          const val = modalMarkdownInput.value;
-          const needsNewline = start > 0 && val[start - 1] !== '\n' && snippet.startsWith('#') || snippet.startsWith('-') || snippet.startsWith('>');
-          const prefix = needsNewline && start > 0 && val[start - 1] !== '\n' ? '\n' : '';
-          modalMarkdownInput.value = val.slice(0, start) + prefix + snippet + val.slice(end);
-          modalMarkdownInput.focus();
-          modalMarkdownInput.selectionStart = modalMarkdownInput.selectionEnd = start + prefix.length + snippet.length;
-          updateModalMarkdownPreview();
         });
-      });
 
-      document.getElementById('closeSessionModalBtn').addEventListener('click', closeSessionModal);
-      document.getElementById('cancelSessionModalBtn').addEventListener('click', closeSessionModal);
-
-      document.getElementById('saveSessionModalBtn').addEventListener('click', () => {
-        const startSec = normalizeTimeToken(modalStartInput.value);
-        let endSec = normalizeTimeToken(modalEndInput.value);
-        const title = modalTitleInput.value.trim();
-
-        if (startSec === null) {
-          showToast('Format Jam Mulai tidak valid (contoh: 08:30)');
-          return;
-        }
-        if (!title) {
-          showToast('Judul Sesi wajib diisi');
-          return;
-        }
-        if (endSec === null) {
-          endSec = startSec + 1800;
-        }
-        if (endSec <= startSec) {
-          endSec += 86400;
-        }
-
-        const updatedCue = {
-          startSec,
-          endSec,
-          title,
-          note: modalNoteInput.value.trim(),
-          jobdeskMarkdown: modalMarkdownInput.value
-        };
-
-        if (editingCueIndex >= 0 && cues[editingCueIndex]) {
-          cues[editingCueIndex] = updatedCue;
-          expandedJobdeskIndices.add(editingCueIndex);
-        } else {
-          cues.push(updatedCue);
-          cues.sort((a, b) => a.startSec - b.startSec);
-        }
-
-        renderCueElements();
-        lastActiveIndex = -2;
-        closeSessionModal();
-        persistCurrentRundown(null, true);
-        showToast('Sesi & Jobdesk Crew tersimpan');
-      });
-
-      deleteSessionBtn.addEventListener('click', () => {
-        if (editingCueIndex >= 0) {
-          cues.splice(editingCueIndex, 1);
-          expandedJobdeskIndices.clear();
-          renderCueElements();
-          lastActiveIndex = -2;
-          closeSessionModal();
-          persistCurrentRundown(null, true);
-          showToast('Sesi dihapus');
-        }
-      });
-
-      /* =====================================================================
-         7. GOOGLE SHEETS FETCH, COLUMN MAPPING & UI CONTROLS
-         ===================================================================== */
-      function setSimulationMode(enabled) {
-        isSimMode = enabled;
-        if (isSimMode) {
-          statusPillEl.className =
-            'inline-flex items-center gap-1.5 rounded-full border border-taupe/60 bg-taupe/20 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-cream';
-          statusDotEl.className = 'h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse';
-          statusTextEl.textContent = `SIM ${simSpeed}x`;
-          quickSimBtn.classList.add('bg-obsidian-elevated', 'text-limepulse');
-          quickSimLabel.textContent = `Sim ${simSpeed}x`;
-        } else {
-          statusPillEl.className =
-            'inline-flex items-center gap-1.5 rounded-full border border-limepulse/35 bg-limepulse/10 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-limepulse';
-          statusDotEl.className = 'h-1.5 w-1.5 rounded-full bg-limepulse animate-pulse';
-          statusTextEl.textContent = 'LIVE';
-          quickSimBtn.classList.remove('bg-obsidian-elevated', 'text-limepulse');
-          quickSimLabel.textContent = 'Simulasi';
-        }
-        lastActiveIndex = -2;
-      }
-
-      function updateOffsetDisplay() {
-        const prefix = offsetMinutes > 0 ? '+' : '';
-        delayResetBtn.textContent = `${prefix}${offsetMinutes}m`;
-        lastActiveIndex = -2;
-      }
-
-      ['wheel', 'touchstart'].forEach((evt) => {
-        lyricViewportEl.addEventListener(
-          evt,
-          () => {
-            userManualScrollUntil = performance.now() + 5000;
-          },
-          { passive: true }
-        );
-      });
-
-      document.getElementById('delayMinusBtn').addEventListener('click', () => {
-        offsetMinutes -= 1;
-        updateOffsetDisplay();
-        showToast(`Jadwal dimajukan (${offsetMinutes} menit)`);
-      });
-
-      document.getElementById('delayPlusBtn').addEventListener('click', () => {
-        offsetMinutes += 1;
-        updateOffsetDisplay();
-        showToast(`Jadwal dimundurkan (+${offsetMinutes} menit)`);
-      });
-
-      delayResetBtn.addEventListener('click', () => {
-        offsetMinutes = 0;
-        updateOffsetDisplay();
-        showToast('Offset jadwal direset ke 0m');
-      });
-
-      pausePlayBtn.addEventListener('click', () => {
-        isClockPaused = !isClockPaused;
-        if (isClockPaused) {
-          pausePlayLabel.textContent = 'Paused';
-          clockPlayIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
-          showToast('Timer dijeda');
-        } else {
-          pausePlayLabel.textContent = 'Live';
-          clockPlayIcon.innerHTML =
-            '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
-          showToast('Timer dilanjutkan');
-        }
-      });
-
-      quickSimBtn.addEventListener('click', () => {
-        setSimulationMode(!isSimMode);
-        showToast(isSimMode ? `Mode Simulasi aktif (${simSpeed}x)` : 'Kembali ke Jam Real-Time');
-      });
-
-      document.getElementById('quickAddCueBtn').addEventListener('click', () => openSessionModal(-1));
-      document.getElementById('emptyStateAddManualBtn').addEventListener('click', () => openSessionModal(-1));
-
-      document.getElementById('fontSizeBtn').addEventListener('click', () => {
-        isLargeScale = !isLargeScale;
-        document.body.classList.toggle('stage-scale-lg', isLargeScale);
-        showToast(isLargeScale ? 'Ukuran Teks: Besar (Panggung)' : 'Ukuran Teks: Standar');
-      });
-
-      document.getElementById('duskToggleBtn').addEventListener('click', () => {
-        duskEnabled = !duskEnabled;
-        canvas.style.opacity = duskEnabled ? '1' : '0';
-        showToast(duskEnabled ? 'Green Particle Dusk: Aktif' : 'Green Particle Dusk: Nonaktif');
-      });
-
-      document.getElementById('recenterBtn').addEventListener('click', () => {
-        userManualScrollUntil = 0;
-        lastActiveIndex = -2;
-        showToast('Fokus ke sesi berjalan');
-      });
-
-      document.getElementById('fullscreenBtn').addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else {
-          document.exitFullscreen().catch(() => {});
-        }
-      });
-
+        if (activeIdx !== lastActiveIndex) {
+<!-- ... existing code ... -->
       function openDrawer() {
+        if (isCrewZeroConfigMode || isAudiencePreviewMode) return;
+        refreshShareLinksPreview();
         drawerBackdrop.classList.remove('hidden');
         dataDrawer.classList.remove('translate-x-full');
       }
@@ -2239,6 +529,43 @@
         dataDrawer.classList.add('translate-x-full');
       }
 
+      function copyShareLinkToClipboard(targetMode) {
+        const shareUrl = buildShareZeroConfigUrl(targetMode);
+        const targetInput = targetMode === 'audience' ? generatedAudienceLinkInput : generatedCrewLinkInput;
+        if (targetInput) {
+          targetInput.value = shareUrl;
+        }
+
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, shareUrl.length);
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(tempInput);
+
+        if (copied) {
+          showToast(
+            targetMode === 'audience'
+              ? 'Link Audiens (Preview Only) berhasil disalin'
+              : 'Link Kru (Zero-Config) berhasil disalin'
+          );
+        } else {
+          openDrawer();
+          if (targetInput) targetInput.select();
+          showToast('Silakan salin link dari kolom yang disorot');
+        }
+      }
+
       document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
       document.getElementById('emptyStateImportBtn').addEventListener('click', openDrawer);
       document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
@@ -2246,247 +573,91 @@
 
       eventTitleInput.addEventListener('input', (e) => {
         headerEventTitle.textContent = e.target.value.trim() || 'LIVE RUNDOWN TELEPROMPTER';
+        refreshShareLinksPreview();
       });
 
-      simTimelineSlider.addEventListener('input', (e) => {
-        if (!isSimMode) setSimulationMode(true);
-        simSecondsOfDay = parseInt(e.target.value, 10) * 60;
-        lastActiveIndex = -2;
+      sheetUrlInput.addEventListener('input', () => {
+        refreshShareLinksPreview();
       });
 
-      document.querySelectorAll('.sim-speed-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          simSpeed = parseInt(btn.dataset.speed, 10);
-          document.querySelectorAll('.sim-speed-btn').forEach((b) => {
-            b.className =
-              'sim-speed-btn rounded-lg border border-obsidian-border bg-obsidian-elevated px-2.5 py-1 font-mono text-[11px] font-bold text-cream-muted hover:text-cream';
-          });
-          btn.className =
-            'sim-speed-btn rounded-lg border border-limepulse/50 bg-limepulse/15 px-2.5 py-1 font-mono text-[11px] font-bold text-limepulse';
-          if (isSimMode) {
-            statusTextEl.textContent = `SIM ${simSpeed}x`;
-            quickSimLabel.textContent = `Sim ${simSpeed}x`;
-          }
-        });
+      autoSyncSheetCheckbox.addEventListener('change', (e) => {
+        configureAutoSyncInterval(e.target.checked ? (autoSyncSeconds || 60) : 0);
       });
 
-      document.getElementById('resetLiveNowBtn').addEventListener('click', () => {
-        setSimulationMode(false);
-        closeDrawer();
-        showToast('Sinkronisasi ke jam real-time');
+      document.getElementById('copyCrewLinkBtn').addEventListener('click', () => {
+        copyShareLinkToClipboard('crew');
       });
 
-      // Analyze pasted raw sheet data & show interactive column mapping
-      function analyzeRawSheetText(showFeedback = true) {
-        const rows = parseDelimitedGrid(rawSheetInput.value);
-        if (!rows.length) {
-          columnMappingPanel.classList.add('hidden');
-          parsedGridCache = null;
-          if (showFeedback) showToast('Kotak input kosong.');
-          return null;
-        }
-        const detection = detectHeaderAndColumns(rows);
-        parsedGridCache = detection;
-        populateMappingDropdowns(detection);
-        const previewCues = buildCuesFromGrid(detection);
-        detectedRowsBadge.textContent = `${previewCues.length} sesi terdeteksi`;
-        return { detection, previewCues };
-      }
-
-      document.getElementById('parsePreviewBtn').addEventListener('click', () => {
-        const res = analyzeRawSheetText(true);
-        if (res && res.previewCues.length) {
-          showToast(`${res.previewCues.length} sesi siap diterapkan`);
-        }
+      document.getElementById('dockCrewLinkBtn').addEventListener('click', () => {
+        copyShareLinkToClipboard('crew');
       });
 
-      rawSheetInput.addEventListener('paste', () => {
-        setTimeout(() => analyzeRawSheetText(false), 40);
+      document.getElementById('copyAudienceLinkBtn').addEventListener('click', () => {
+        copyShareLinkToClipboard('audience');
       });
 
-      // Live re-count when user manually changes any column mapping dropdown
-      [mapStartCol, mapEndCol, mapTitleCol, mapNoteCol, mapJobdeskCol].forEach((sel) => {
-        sel.addEventListener('change', () => {
-          if (!parsedGridCache) return;
-          const customMapping = {
-            startCol: parseInt(mapStartCol.value, 10),
-            endCol: parseInt(mapEndCol.value, 10),
-            titleCol: parseInt(mapTitleCol.value, 10),
-            noteCol: parseInt(mapNoteCol.value, 10),
-            jobdeskCol: parseInt(mapJobdeskCol.value, 10)
-          };
-          const previewCues = buildCuesFromGrid(parsedGridCache, customMapping);
-          detectedRowsBadge.textContent = `${previewCues.length} sesi terdeteksi`;
-        });
+      document.getElementById('dockAudienceLinkBtn').addEventListener('click', () => {
+        copyShareLinkToClipboard('audience');
       });
 
-      document.getElementById('applyPasteBtn').addEventListener('click', () => {
-        const res = parsedGridCache ? { detection: parsedGridCache } : analyzeRawSheetText(true);
-        if (!res || !res.detection) return;
-
-        const customMapping = {
-          startCol: parseInt(mapStartCol.value, 10),
-          endCol: parseInt(mapEndCol.value, 10),
-          titleCol: parseInt(mapTitleCol.value, 10),
-          noteCol: parseInt(mapNoteCol.value, 10),
-          jobdeskCol: parseInt(mapJobdeskCol.value, 10)
-        };
-
-        const builtCues = buildCuesFromGrid(res.detection, customMapping);
-        if (!builtCues.length) {
-          showToast('Tidak ada baris waktu valid. Cek pilihan kolom Jam Mulai & Nama Sesi.');
-          return;
-        }
-
-        cues = builtCues;
-        expandedJobdeskIndices.clear();
-        renderCueElements();
-        lastActiveIndex = -2;
-        closeDrawer();
-        persistCurrentRundown(null, true);
-        showToast(`${cues.length} sesi rundown diterapkan & disimpan`);
+      document.getElementById('previewAudienceNowBtn').addEventListener('click', () => {
+        applyAudiencePreviewMode(true, false);
+        showToast('Pratinjau Layar Audiens aktif (Catatan PIC & Jobdesk disembunyikan)');
       });
 
-      // Universal Google Sheets URL Fetcher (Multi-Endpoint Fallback: gviz/tq + export?format=csv)
-      document.getElementById('fetchSheetBtn').addEventListener('click', async () => {
-        const rawUrl = sheetUrlInput.value.trim();
-        if (!rawUrl) {
-          showToast('Masukkan link Google Sheets terlebih dahulu');
-          return;
-        }
-
-        const sheetIdMatch = rawUrl.match(/\/spreadsheets\/d\/(?:e\/)?([a-zA-Z0-9-_]+)/);
-        const gidMatch = rawUrl.match(/[#?&]gid=(\d+)/);
-        const gid = gidMatch ? gidMatch[1] : '0';
-
-        const candidateUrls = [];
-        if (rawUrl.includes('output=csv') || rawUrl.includes('format=csv') || rawUrl.includes('tqx=out:csv')) {
-          candidateUrls.push(rawUrl);
-        } else if (sheetIdMatch) {
-          const sheetId = sheetIdMatch[1];
-          // Endpoint 1: Google Visualization CSV endpoint (works reliably with CORS on shared sheets)
-          candidateUrls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}`);
-          // Endpoint 2: Standard CSV export endpoint
-          candidateUrls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`);
-        } else {
-          candidateUrls.push(rawUrl);
-        }
-
-        showToast('Menarik data dari Google Sheets...');
-        let fetchedCsv = null;
-
-        for (const endpoint of candidateUrls) {
-          try {
-            const res = await fetch(endpoint);
-            if (!res.ok) continue;
-            const text = await res.text();
-            // Detect HTML login/error page returned when sheet is private
-            if (text.trim().startsWith('<!DOCTYPE html') || text.includes('accounts.google.com')) {
-              continue;
-            }
-            if (text.trim().length > 0) {
-              fetchedCsv = text;
-              break;
-            }
-          } catch (e) {
-            // Try next fallback endpoint
-          }
-        }
-
-        if (!fetchedCsv) {
-          showToast('Sheet privat / diblokir CORS. Silakan Copy sel di Google Sheets lalu Paste di bawah.');
-          rawSheetInput.focus();
-          return;
-        }
-
-        rawSheetInput.value = fetchedCsv;
-        const analyzed = analyzeRawSheetText(false);
-        if (!analyzed || !analyzed.previewCues.length) {
-          showToast('Data berhasil ditarik, silakan sesuaikan pemetaan kolom di bawah.');
-          return;
-        }
-
-        cues = analyzed.previewCues;
-        expandedJobdeskIndices.clear();
-        renderCueElements();
-        lastActiveIndex = -2;
-        closeDrawer();
-        persistCurrentRundown(null, true);
-        showToast(`Sinkronisasi sukses: ${cues.length} sesi dari Google Sheets`);
+      exitAudiencePreviewBtn.addEventListener('click', () => {
+        applyAudiencePreviewMode(false, false);
+        showToast('Kembali ke Mode Operator');
       });
-
-      // Database Save / Save As / Clear / JSON Backup Controls
-      document.getElementById('saveCurrentRundownBtn').addEventListener('click', () => {
-        persistCurrentRundown(currentRundownId, false);
-      });
-
-      document.getElementById('saveAsNewRundownBtn').addEventListener('click', () => {
-        const newId = `rundown_${Date.now()}`;
-        persistCurrentRundown(newId, false);
-      });
-
-      document.getElementById('clearStageBtn').addEventListener('click', () => {
-        cues = [];
-        expandedJobdeskIndices.clear();
-        rawSheetInput.value = '';
-        columnMappingPanel.classList.add('hidden');
-        parsedGridCache = null;
-        renderCueElements();
-        lastActiveIndex = -2;
-        showToast('Layar panggung dikosongkan');
-      });
-
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        const exportPayload = {
-          title: eventTitleInput.value.trim() || 'Rundown Acara',
-          sheetUrl: sheetUrlInput.value.trim(),
-          exportedAt: new Date().toISOString(),
-          cues
-        };
-        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${(exportPayload.title || 'rundown').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('File backup JSON diunduh');
-      });
-
-      document.getElementById('importJsonInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const data = JSON.parse(ev.target.result);
-            if (!Array.isArray(data.cues)) throw new Error('Invalid format');
-            cues = data.cues;
-            eventTitleInput.value = data.title || 'Imported Rundown';
-            headerEventTitle.textContent = eventTitleInput.value;
-            sheetUrlInput.value = data.sheetUrl || '';
-            currentRundownId = `rundown_${Date.now()}`;
-            renderCueElements();
-            lastActiveIndex = -2;
-            persistCurrentRundown(currentRundownId, false);
-          } catch (err) {
-            showToast('File JSON tidak valid');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
+<!-- ... existing code ... -->
       /* =====================================================================
          8. INITIALIZATION ON WINDOW LOAD
          ===================================================================== */
-      window.addEventListener('load', () => {
+      window.addEventListener('load', async () => {
         initParticles();
         requestAnimationFrame(animateParticles);
 
         // Start clean with zero dummy templates, then restore saved database if any exists
         renderCueElements();
-        initDatabasePersistence();
+        await initDatabasePersistence();
+
+        // Restore embedded audience snapshot if provided via ?data=... and no sheet URL is set
+        if (paramDataSnapshot && !paramSheetUrl) {
+          const snapshotCues = decodeAudienceSnapshot(paramDataSnapshot);
+          if (snapshotCues.length > 0) {
+            cues = snapshotCues;
+            renderCueElements();
+          }
+        }
+
+        // Apply URL query configuration (?title=..., ?sheet=..., ?gid=..., ?mode=crew|audience, ?lock=1, ?autoSync=...)
+        if (paramTitle) {
+          eventTitleInput.value = paramTitle;
+          headerEventTitle.textContent = paramTitle;
+        }
+
+        if (paramSheetUrl) {
+          let resolvedUrl = paramSheetUrl;
+          if (paramGid && !/[#?&]gid=\d+/.test(resolvedUrl)) {
+            resolvedUrl += (resolvedUrl.includes('?') ? '&' : '#') + `gid=${paramGid}`;
+          }
+          sheetUrlInput.value = resolvedUrl;
+          await fetchGoogleSheetsData(true);
+        }
+
+        isLockedByQueryParam = paramLock === '1' || paramLock === 'true';
+
+        if (paramMode === 'audience' || paramMode === 'public' || paramMode === 'preview') {
+          applyAudiencePreviewMode(true, isLockedByQueryParam);
+        } else if (paramMode === 'crew' || paramMode === 'view' || isLockedByQueryParam) {
+          applyCrewZeroConfigMode(true);
+        }
+
+        if (paramAutoSync > 0 && sheetUrlInput.value.trim()) {
+          configureAutoSyncInterval(paramAutoSync);
+        } else {
+          refreshShareLinksPreview();
+        }
 
         requestAnimationFrame(updateTeleprompterTick);
       });
