@@ -7,710 +7,660 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
             display: ['Cinzel', 'serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            obsidian: {
-              bg: '#090A09',
-              surface: '#0E100E',
-              elevated: '#141714',
-              border: '#1F231E',
-            },
-            cream: {
-              DEFAULT: '#F4F1EA',
-              muted: '#9C978C',
-            },
-            taupe: {
-              DEFAULT: '#7C6B53',
-              soft: 'rgba(124, 107, 83, 0.28)',
-            },
-            limepulse: {
-              DEFAULT: '#76FF03',
-              deep: '#6CE600',
-              glow: 'rgba(118, 255, 3, 0.16)',
-            }
-          }
-        }
-      }
+            obsidian: '#090A09',
+            sand: '#F4F1EA',
+            earth: '#7C6B53',
+            limepulse: '#76FF03',
+          },
+        },
+      },
     };
   </script>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --bg-obsidian: #090A09;
+      --text-sand: #F4F1EA;
+      --accent-earth: #7C6B53;
+      --accent-lime: #76FF03;
     }
 
     html, body {
-      height: 100%;
-      margin: 0;
-      background-color: #090A09;
-      color: #F4F1EA;
-      overflow: hidden;
-    }
-
-    /* Full-Viewport Green Particle Dusk Canvas */
-    #particleDuskCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Lyric Viewport Scroll & Top/Bottom Soft Vignette Mask */
-    .lyric-stage {
-      position: relative;
-      z-index: 10;
+      background-color: var(--bg-obsidian);
+      color: var(--text-sand);
+      overflow-x: hidden;
       scroll-behavior: smooth;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.72) 8%,
-        #000000 18%,
-        #000000 82%,
-        rgba(0, 0, 0, 0.72) 92%,
-        transparent 100%
-      );
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.72) 8%,
-        #000000 18%,
-        #000000 82%,
-        rgba(0, 0, 0, 0.72) 92%,
-        transparent 100%
-      );
     }
 
-    .lyric-stage::-webkit-scrollbar {
-      display: none;
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(9, 10, 9, 0.95);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(124, 107, 83, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(118, 255, 3, 0.45);
     }
 
-    /* Music-Lyrics Line Transitions */
-    .lyric-line {
+    .session-row {
       transition:
         opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
         transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.55s ease,
-        background-color 0.45s ease,
-        border-color 0.45s ease;
-      transform-origin: left center;
+        filter 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.4s ease,
+        background-color 0.4s ease;
     }
 
-    .lyric-past {
-      opacity: 0.25;
-      filter: blur(0.45px);
-      transform: scale(0.96);
+    .session-past {
+      opacity: 0.28;
+      filter: blur(0.4px);
     }
-    .lyric-past:hover {
+    .session-past:hover {
       opacity: 0.65;
-      filter: blur(0px);
+      filter: none;
     }
 
-    .lyric-active {
+    .session-active {
       opacity: 1;
-      filter: blur(0px);
       transform: scale(1);
     }
 
-    .lyric-next {
-      opacity: 0.72;
-      filter: blur(0px);
-      transform: scale(0.985);
+    .session-upcoming {
+      opacity: 0.52;
     }
-    .lyric-next:hover {
-      opacity: 0.95;
+    .session-upcoming:hover {
+      opacity: 0.85;
     }
 
-    .lyric-future {
-      opacity: 0.42;
-      filter: blur(0.15px);
-      transform: scale(0.97);
+    @keyframes pulseLime {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(118, 255, 3, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(118, 255, 3, 0);
+      }
     }
-    .lyric-future:hover {
-      opacity: 0.75;
-      filter: blur(0px);
-    }
-
-    /* Font Scale Modifiers */
-    .stage-scale-lg .cue-title-active {
-      font-size: clamp(2.1rem, 4.4vw, 3.6rem);
-    }
-    .stage-scale-lg .cue-title-idle {
-      font-size: clamp(1.35rem, 2.5vw, 2rem);
+    .live-dot {
+      animation: pulseLime 2.2s infinite;
     }
 
-    /* Subtle Rotating Nusantara Compass Star */
-    @keyframes slowSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .spin-ornament {
-      animation: slowSpin 36s linear infinite;
-    }
-
-    /* Clean Range Slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: 9999px;
-      background: #1F231E;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 13px;
-      height: 13px;
-      border-radius: 9999px;
-      background: #76FF03;
-      margin-top: -4.5px;
-      box-shadow: 0 0 10px rgba(118, 255, 3, 0.75);
-    }
-
-    /* Markdown Rendered Typography inside Session Cards */
-    .md-jobdesk h1 {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #F4F1EA;
-      letter-spacing: 0.02em;
-      margin-top: 0.35rem;
-      margin-bottom: 0.25rem;
-    }
-    .md-jobdesk h2 {
-      font-size: 0.9rem;
+    .md-render h1, .md-render h2, .md-render h3 {
       font-weight: 700;
+      color: #F4F1EA;
+      margin-top: 0.45rem;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.01em;
+    }
+    .md-render h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: #76FF03;
-      letter-spacing: 0.03em;
-      margin-top: 0.35rem;
+    }
+    .md-render p {
+      margin-bottom: 0.35rem;
+      line-height: 1.55;
+    }
+    .md-render ul {
+      list-style: disc;
+      padding-left: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+    .md-render ol {
+      list-style: decimal;
+      padding-left: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+    .md-render li {
       margin-bottom: 0.2rem;
     }
-    .md-jobdesk h3 {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #C7B8A1;
-      margin-top: 0.3rem;
-      margin-bottom: 0.15rem;
+    .md-render strong {
+      color: #F4F1EA;
+      font-weight: 600;
     }
-    .md-jobdesk p {
-      margin: 0.2rem 0;
-      line-height: 1.5;
+    .md-render em {
+      color: rgba(244, 241, 234, 0.82);
     }
-    .md-jobdesk ul, .md-jobdesk ol {
-      margin: 0.25rem 0;
-      padding-left: 1.15rem;
-    }
-    .md-jobdesk ul {
-      list-style-type: disc;
-    }
-    .md-jobdesk ol {
-      list-style-type: decimal;
-    }
-    .md-jobdesk li {
-      margin: 0.15rem 0;
-      line-height: 1.45;
-    }
-    .md-jobdesk blockquote {
-      border-left: 2px solid #7C6B53;
-      padding-left: 0.65rem;
-      color: #C7B8A1;
-      font-style: italic;
-      margin: 0.3rem 0;
-    }
-    .md-jobdesk code {
+    .md-render code {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      background: rgba(118, 255, 3, 0.1);
+      font-size: 0.78rem;
+      background: rgba(124, 107, 83, 0.2);
+      border: 1px solid rgba(124, 107, 83, 0.35);
+      padding: 0.08rem 0.32rem;
+      border-radius: 4px;
       color: #76FF03;
-      padding: 0.1rem 0.35rem;
-      border-radius: 0.35rem;
+    }
+    .md-render blockquote {
+      border-left: 2px solid #76FF03;
+      padding-left: 0.65rem;
+      margin: 0.35rem 0;
+      color: rgba(244, 241, 234, 0.78);
+      font-style: italic;
     }
   </style>
 </head>
-<body class="flex flex-col font-sans antialiased selection:bg-limepulse/25 selection:text-limepulse">
+<body class="bg-obsidian text-sand font-sans antialiased selection:bg-limepulse selection:text-obsidian min-h-screen relative">
 
-  <!-- Full-Viewport Green Particle Dusk Canvas -->
-  <canvas id="particleDuskCanvas"></canvas>
+  <!-- Green Particle Dusk Canvas -->
+  <canvas id="particleCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
 
-  <!-- Subtle Radial Obsidian & Lime/Taupe Atmospheric Glow -->
-  <div class="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_left,rgba(118,255,3,0.05),transparent_50%),radial-gradient(ellipse_at_bottom_right,rgba(124,107,83,0.08),transparent_55%)]"></div>
-
-  <!-- Minimalist Nusantara Corner Line-Art Ornaments (Ultra Low Opacity) -->
-  <svg class="pointer-events-none fixed bottom-4 left-5 z-1 h-16 w-16 text-taupe/20 hidden sm:block" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.1">
-    <circle cx="50" cy="50" r="14" />
-    <circle cx="50" cy="50" r="24" stroke-dasharray="2 4" />
-    <path d="M50 6 L54 38 L86 50 L54 62 L50 94 L46 62 L14 50 L46 38 Z" />
-    <path d="M22 22 L43 43 M78 22 L57 43 M78 78 L57 57 M22 78 L43 57" />
-  </svg>
-  <svg class="pointer-events-none fixed bottom-4 right-5 z-1 h-14 w-28 text-taupe/20 hidden sm:block" viewBox="0 0 140 60" fill="none" stroke="currentColor" stroke-width="1.1">
-    <path d="M6 42 C18 42, 20 26, 34 26 C46 26, 48 38, 60 38 C74 38, 76 18, 92 18 C108 18, 110 34, 124 34 C130 34, 134 30, 136 28" />
-    <path d="M14 50 C26 50, 28 36, 42 36 C54 36, 56 46, 68 46 C82 46, 84 28, 100 28 C114 28, 116 42, 130 42" opacity="0.6" />
-  </svg>
-
-  <!-- Non-blocking Toast Notification -->
-  <div id="toastBanner" class="fixed top-16 right-5 z-50 hidden max-w-sm rounded-full border border-taupe/40 bg-obsidian-elevated/95 px-4 py-2 text-xs font-medium text-cream shadow-2xl backdrop-blur-md">
-    <div class="flex items-center gap-2">
-      <span id="toastDot" class="h-2 w-2 rounded-full bg-limepulse shrink-0"></span>
-      <span id="toastText">Rundown diperbarui.</span>
-    </div>
+  <!-- Minimalist Nusantara Corner Ornaments -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-25">
+    <!-- Top Right 8-Point Compass Star -->
+    <svg class="absolute -top-12 -right-12 w-56 h-56 text-earth/40" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="0.6" stroke-dasharray="3 5" />
+      <circle cx="100" cy="100" r="54" stroke="#76FF03" stroke-opacity="0.22" stroke-width="0.6" />
+      <path d="M100 12L108 82L152 48L118 92L188 100L118 108L152 152L108 118L100 188L92 118L48 152L82 108L12 100L82 92L48 48L92 82L100 12Z" stroke="currentColor" stroke-width="0.7" />
+    </svg>
+    <!-- Bottom Left Subtle Mega Mendung Wave -->
+    <svg class="absolute -bottom-6 -left-8 w-80 h-32 text-earth/30" viewBox="0 0 360 120" fill="none">
+      <path d="M-10 95C30 95 40 65 75 65C110 65 115 90 150 90C185 90 195 55 235 55C275 55 285 88 330 88" stroke="currentColor" stroke-width="0.8" />
+      <path d="M-10 110C35 110 48 82 85 82C122 82 128 105 165 105C202 105 215 74 255 74C295 74 305 102 350 102" stroke="#76FF03" stroke-opacity="0.22" stroke-width="0.7" />
+    </svg>
   </div>
 
-  <!-- ULTRA-MINIMALIST TOP HEADER -->
-  <header class="relative z-20 flex items-center justify-between px-5 py-4 sm:px-9">
-    <!-- Top-Left Brand Label with Exact Logo -->
-    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-      <img
-        src="https://res.cloudinary.com/dktwbdl1t/image/upload/c_crop,g_north_west,h_291,w_889,x_191,y_397/LOGO_KABISA_KREASI_WHITE_PNG_ohhj8l_po3wit.avif"
-        alt="Kabisa Kreasi"
-        class="h-6 sm:h-7 w-auto object-contain select-none shrink-0"
-        onerror="this.onerror=null;this.src='https://placehold.co/180x30/090A09/F4F1EA?text=KABISA+KREASI';"
-      />
-      <span class="hidden md:inline-block h-4 w-px bg-taupe/40"></span>
-      <div class="hidden md:flex items-center gap-2 min-w-0">
-        <!-- Subtle 8-Point Nusantara Star Icon -->
-        <svg class="h-3.5 w-3.5 text-taupe shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
-        </svg>
-        <span id="headerEventTitle" class="truncate font-display text-xs font-semibold uppercase tracking-[0.2em] text-cream-muted">
-          LIVE RUNDOWN
-        </span>
-      </div>
-    </div>
-
-    <!-- Top-Right Persistence Status, Live Status, Clock & Data Trigger -->
-    <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
-      <!-- Sync / Storage Pill -->
-      <span id="syncStatusBadge" class="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-cream-muted" title="Status Penyimpanan Database">
-        <span id="syncStatusDot" class="h-1.5 w-1.5 rounded-full bg-taupe"></span>
-        <span id="syncStatusText">Siap</span>
-      </span>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <span id="statusPill" class="inline-flex items-center gap-1.5 rounded-full border border-limepulse/35 bg-limepulse/10 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-limepulse">
-          <span id="statusDot" class="h-1.5 w-1.5 rounded-full bg-limepulse animate-pulse"></span>
-          <span id="statusText">LIVE</span>
-        </span>
-        <span id="digitalClock" class="font-mono text-lg sm:text-2xl font-bold tracking-tight text-cream tabular-nums">
-          00:00:00
-        </span>
+  <!-- Top Minimalist Header -->
+  <header class="fixed top-0 inset-x-0 z-30 bg-gradient-to-b from-obsidian via-obsidian/90 to-transparent pt-4 pb-6 px-5 sm:px-8">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-4">
+      <!-- Left: Logo Kabisa Kreasi + Event Title -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img
+          src="https://res.cloudinary.com/dktwbdl1t/image/upload/c_crop,g_north_west,h_291,w_889,x_191,y_397/LOGO_KABISA_KREASI_WHITE_PNG_ohhj8l_po3wit.avif"
+          alt="Kabisa Kreasi"
+          class="h-7 sm:h-8 w-auto object-contain shrink-0 opacity-95"
+        />
+        <span class="h-5 w-px bg-earth/40 shrink-0"></span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="eventTitleDisplay" class="font-display text-xs sm:text-sm tracking-[0.18em] uppercase text-sand/90 truncate">
+              LIVE RUNDOWN MONITOR
+            </h1>
+            <span id="viewModeBadge" class="hidden text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full border border-limepulse/40 bg-limepulse/10 text-limepulse shrink-0">
+              CREW VIEW
+            </span>
+          </div>
+          <p id="syncStatusSub" class="text-[11px] font-mono text-earth truncate">
+            Siap menerima rundown
+          </p>
+        </div>
       </div>
 
-      <button
-        id="openDrawerBtn"
-        type="button"
-        class="inline-flex items-center gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface/80 hover:border-limepulse/60 hover:bg-obsidian-elevated px-3.5 py-1.5 text-xs font-semibold text-cream hover:text-limepulse backdrop-blur-md transition"
-        title="Impor Rundown Google Sheets, Database & Pengaturan"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-limepulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="21" x2="4" y2="14"></line>
-          <line x1="4" y1="10" x2="4" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="12"></line>
-          <line x1="12" y1="8" x2="12" y2="3"></line>
-          <line x1="20" y1="21" x2="20" y2="16"></line>
-          <line x1="20" y1="12" x2="20" y2="3"></line>
-          <line x1="1" y1="14" x2="7" y2="14"></line>
-          <line x1="9" y1="8" x2="15" y2="8"></line>
-          <line x1="17" y1="16" x2="23" y2="16"></line>
-        </svg>
-        <span class="hidden sm:inline">Rundown</span>
-      </button>
+      <!-- Right: Live Clock & Offset Pill -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div id="offsetBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-limepulse/35 bg-limepulse/10 text-limepulse font-mono text-[11px]">
+          <span id="offsetText">+0m</span>
+        </div>
+        <div class="text-right">
+          <div class="flex items-center justify-end gap-2">
+            <span id="livePulseDot" class="w-2 h-2 rounded-full bg-limepulse live-dot"></span>
+            <span id="liveClock" class="font-mono text-lg sm:text-2xl font-bold tracking-tight text-sand">00:00:00</span>
+          </div>
+          <div id="clockModeLabel" class="font-mono text-[10px] uppercase tracking-[0.2em] text-earth">
+            WAKTU REAL-TIME
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Subtle Nusantara Wave Hairline Divider -->
-  <div class="relative z-20 mx-5 sm:mx-9 h-px bg-gradient-to-r from-taupe/35 via-obsidian-border to-transparent"></div>
-
-  <!-- MAIN MUSIC-LYRICS STYLE TELEPROMPTER STAGE -->
-  <main id="lyricViewport" class="lyric-stage flex-1 overflow-y-auto px-5 sm:px-10 md:px-16">
-    <!-- CLEAN SLATE EMPTY STATE (Shown when cues array is empty) -->
-    <div id="emptyStateContainer" class="flex h-full min-h-[65vh] flex-col items-center justify-center text-center px-4">
-      <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-taupe/35 bg-obsidian-surface/90 text-limepulse shadow-[0_0_40px_rgba(118,255,3,0.08)]">
-        <svg class="h-7 w-7 spin-ornament" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
+  <!-- Main Stage Lyric Teleprompter Container -->
+  <main class="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 pt-28 pb-36 min-h-screen flex flex-col justify-center">
+    <!-- Empty State (Default Clean Start — Zero Template) -->
+    <div id="emptyState" class="my-auto py-16 text-center max-w-lg mx-auto">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full border border-earth/40 bg-obsidian/80 mb-5">
+        <svg class="w-5 h-5 text-limepulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
         </svg>
       </div>
-      <h1 class="font-display text-lg sm:text-2xl font-bold uppercase tracking-[0.18em] text-cream">
-        Let's Start Live Rundown
-      </h1>
-      <p class="mt-2.5 max-w-md text-xs sm:text-sm text-cream-muted leading-relaxed">
-        Belum ada rundown yang dimuat. Hubungkan link <span class="text-cream font-medium">Google Sheets</span>, tempel data tabel, atau buka rundown tersimpan Anda.
+      <h2 class="font-display text-lg sm:text-xl tracking-[0.16em] uppercase text-sand mb-2.5">
+        Belum Ada Rundown Aktif
+      </h2>
+      <p class="text-xs sm:text-sm text-sand/60 leading-relaxed mb-7">
+        Layar dibersihkan otomatis. Hubungkan link Google Sheets publik, tempel tabel jadwal, atau tambahkan sesi secara manual untuk memulai teleprompter.
       </p>
-      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <div id="emptyStateActions" class="flex flex-wrap items-center justify-center gap-3">
         <button
-          id="emptyStateImportBtn"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-full bg-limepulse px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-obsidian-bg shadow-lg shadow-limepulse/20 hover:bg-limepulse-deep transition"
+          onclick="openDrawer('sheets')"
+          class="px-5 py-2.5 rounded-full bg-limepulse text-obsidian font-semibold text-xs tracking-wide hover:brightness-110 transition cursor-pointer"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-            <path d="M12 5v14M5 12h14"></path>
-          </svg>
-          Input Rundown Google Sheets
+          + Input dari Google Sheets
         </button>
         <button
-          id="emptyStateAddManualBtn"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-full border border-taupe/45 bg-obsidian-surface/90 px-4 py-2.5 text-xs font-semibold text-cream-muted hover:border-taupe hover:text-cream transition"
+          onclick="openSessionModal()"
+          class="px-5 py-2.5 rounded-full border border-earth/50 bg-obsidian/80 text-sand/90 font-medium text-xs tracking-wide hover:border-limepulse/60 hover:text-limepulse transition cursor-pointer"
         >
-          + Tambah 1 Sesi Manual
+          + Tambah Sesi Manual
         </button>
       </div>
     </div>
 
-    <!-- DYNAMIC LYRIC-STYLE RUNDOWN LIST -->
-    <div id="cueList" class="hidden mx-auto max-w-3xl space-y-6 sm:space-y-8 py-[30vh]">
-      <!-- Dynamic Lyric-Style Rundown Lines Rendered Here -->
-    </div>
+    <!-- Session List (Lyric Teleprompter Flow) -->
+    <div id="rundownList" class="hidden space-y-5 sm:space-y-6"></div>
   </main>
 
-  <!-- MINIMALIST FLOATING CONTROL PILL -->
-  <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 sm:gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface/90 px-3 py-1.5 shadow-2xl shadow-black/80 backdrop-blur-xl">
-    <!-- Live / Pause Clock Toggle -->
-    <button id="pausePlayBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-cream hover:bg-obsidian-elevated transition" title="Play / Pause Jam">
-      <svg id="clockPlayIcon" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-limepulse" viewBox="0 0 24 24" fill="currentColor">
-        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-      </svg>
-      <span id="pausePlayLabel" class="hidden sm:inline">Live</span>
-    </button>
+  <!-- Minimalist Floating Dock -->
+  <div id="floatingDock" class="fixed bottom-5 inset-x-0 z-30 px-4 pointer-events-none">
+    <div class="max-w-fit mx-auto pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-full bg-obsidian/90 backdrop-blur-md border border-earth/40 shadow-2xl">
+      <!-- Primary Stage Controls (Hidden in Audience Mode) -->
+      <div id="stageControlGroup" class="flex items-center gap-1.5 sm:gap-2">
+        <button
+          onclick="adjustOffset(-1)"
+          title="Mundur 1 Menit"
+          class="px-2.5 py-1.5 rounded-full text-xs font-mono text-sand/80 hover:text-limepulse hover:bg-white/5 transition cursor-pointer"
+        >
+          -1m
+        </button>
+        <button
+          onclick="adjustOffset(1)"
+          title="Maju 1 Menit"
+          class="px-2.5 py-1.5 rounded-full text-xs font-mono text-sand/80 hover:text-limepulse hover:bg-white/5 transition cursor-pointer"
+        >
+          +1m
+        </button>
+        <button
+          id="simToggleBtn"
+          onclick="toggleSimulation()"
+          class="px-3 py-1.5 rounded-full text-xs font-mono border border-earth/40 text-sand/85 hover:border-limepulse/60 hover:text-limepulse transition cursor-pointer"
+        >
+          Simulasi
+        </button>
+        <button
+          onclick="scrollToActiveSession(true)"
+          title="Fokus ke Sesi Berjalan"
+          class="px-3 py-1.5 rounded-full text-xs font-mono text-sand/85 hover:text-limepulse hover:bg-white/5 transition cursor-pointer"
+        >
+          Fokus Aktif
+        </button>
+      </div>
 
-    <span class="h-3.5 w-px bg-obsidian-border"></span>
+      <!-- Audience Preview & Share Quick Action -->
+      <div id="audienceQuickGroup" class="flex items-center gap-1.5">
+        <span id="dockDivider1" class="h-4 w-px bg-earth/35"></span>
+        <button
+          onclick="copyShareLink('audience')"
+          title="Salin Link Preview Audiens"
+          class="px-3 py-1.5 rounded-full text-xs font-medium border border-earth/45 text-sand/90 hover:border-limepulse hover:text-limepulse transition cursor-pointer"
+        >
+          Link Audiens
+        </button>
+        <button
+          onclick="toggleAudiencePreview()"
+          id="previewAudienceBtn"
+          title="Pratinjau Tampilan Audiens"
+          class="px-3 py-1.5 rounded-full text-xs font-medium text-sand/75 hover:text-limepulse hover:bg-white/5 transition cursor-pointer"
+        >
+          Preview
+        </button>
+      </div>
 
-    <!-- Offset Delay Controls (-1m, 0m, +1m) -->
-    <div class="flex items-center gap-0.5">
-      <button id="delayMinusBtn" type="button" class="rounded-full px-2 py-1 text-xs font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-limepulse transition" title="Majukan jadwal 1 menit (-1m)">
-        -1m
+      <!-- Exit Preview Button (Visible only when previewing in-app) -->
+      <button
+        id="exitPreviewBtn"
+        onclick="toggleAudiencePreview()"
+        class="hidden px-4 py-1.5 rounded-full text-xs font-semibold bg-limepulse text-obsidian hover:brightness-110 transition cursor-pointer"
+      >
+        Keluar Preview Audiens
       </button>
-      <button id="delayResetBtn" type="button" class="min-w-[40px] rounded-full bg-obsidian-elevated px-2 py-1 font-mono text-xs font-bold text-limepulse hover:text-cream transition" title="Reset offset ke 0m">
-        0m
-      </button>
-      <button id="delayPlusBtn" type="button" class="rounded-full px-2 py-1 text-xs font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-amber-300 transition" title="Mundurkan jadwal 1 menit (+1m)">
-        +1m
-      </button>
+
+      <!-- Config Drawer Trigger (Hidden in Crew/Audience Lock Mode) -->
+      <div id="configTriggerGroup" class="flex items-center gap-1.5">
+        <span class="h-4 w-px bg-earth/35"></span>
+        <button
+          onclick="openDrawer('sheets')"
+          class="px-3.5 py-1.5 rounded-full bg-limepulse text-obsidian font-semibold text-xs hover:brightness-110 transition cursor-pointer"
+        >
+          Rundown & DB
+        </button>
+      </div>
     </div>
-
-    <span class="h-3.5 w-px bg-obsidian-border"></span>
-
-    <!-- Simulation / Demo Mode Toggle -->
-    <button id="quickSimBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Aktifkan / Matikan Mode Simulasi">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-taupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-      </svg>
-      <span id="quickSimLabel">Simulasi</span>
-    </button>
-
-    <span class="h-3.5 w-px bg-obsidian-border hidden sm:inline-block"></span>
-
-    <!-- Add New Session Quick Button -->
-    <button id="quickAddCueBtn" type="button" class="hidden sm:inline-flex items-center rounded-full px-2 py-1 font-mono text-xs font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-limepulse transition" title="Tambah Sesi Baru">
-      +Sesi
-    </button>
-
-    <!-- Font Size Toggle -->
-    <button id="fontSizeBtn" type="button" class="hidden sm:inline-flex items-center rounded-full px-2 py-1 font-mono text-[11px] font-bold text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Ubah Ukuran Teks Panggung">
-      Aa
-    </button>
-
-    <!-- Particle Dusk Intensity Toggle -->
-    <button id="duskToggleBtn" type="button" class="rounded-full p-1.5 text-limepulse/80 hover:bg-obsidian-elevated hover:text-limepulse transition" title="Toggle Green Particle Dusk">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
-      </svg>
-    </button>
-
-    <!-- Recenter Active Session -->
-    <button id="recenterBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-limepulse transition" title="Fokus ke Sesi Aktif">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
-      </svg>
-    </button>
-
-    <!-- Fullscreen Toggle -->
-    <button id="fullscreenBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Layar Penuh">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 3 21 3 21 9"></polyline>
-        <polyline points="9 21 3 21 3 15"></polyline>
-        <line x1="21" y1="3" x2="14" y2="10"></line>
-        <line x1="3" y1="21" x2="10" y2="14"></line>
-      </svg>
-    </button>
   </div>
 
-  <!-- SLIDE-OVER DATA, GOOGLE SHEETS IMPORTER & DATABASE DRAWER -->
-  <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm transition-opacity"></div>
-
-  <aside id="dataDrawer" class="fixed top-0 right-0 z-50 flex h-full w-full max-w-lg translate-x-full flex-col border-l border-obsidian-border bg-obsidian-surface/95 text-cream shadow-2xl backdrop-blur-xl transition-transform duration-300">
-    <!-- Drawer Header -->
-    <div class="flex items-center justify-between border-b border-obsidian-border px-6 py-4">
-      <div class="flex items-center gap-2.5">
-        <svg class="h-4 w-4 text-limepulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
-        </svg>
-        <h2 class="font-display text-sm font-bold uppercase tracking-widest text-cream">Rundown & Database</h2>
-      </div>
-      <button id="closeDrawerBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition" title="Tutup">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-
-    <!-- Drawer Scrollable Body -->
-    <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-      <!-- 1. DATABASE / SAVED RUNDOWNS MANAGER -->
-      <div class="rounded-2xl border border-taupe/35 bg-obsidian-bg/90 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-limepulse">Penyimpanan Rundown (Database)</span>
-          <span id="drawerSyncLabel" class="font-mono text-[10px] text-cream-muted">Auto-Sync Aktif</span>
+  <!-- Configuration & Database Drawer -->
+  <div id="configDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeDrawer()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-obsidian border-l border-earth/40 flex flex-col shadow-2xl">
+      <!-- Drawer Header -->
+      <div class="px-6 py-4 border-b border-earth/30 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-sm tracking-[0.16em] uppercase text-sand">Rundown & Database Sync</h3>
+          <p class="text-[11px] text-earth font-mono mt-0.5">Google Sheets Universal • Markdown Jobdesk • Share Link</p>
         </div>
+        <button onclick="closeDrawer()" class="p-2 rounded-full text-sand/60 hover:text-limepulse hover:bg-white/5 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
 
-        <div class="space-y-2">
-          <label for="eventTitleInput" class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted">
-            Judul Acara / Nama Proyek
-          </label>
+      <!-- Drawer Tabs -->
+      <div class="px-6 pt-3 border-b border-earth/25 flex gap-4 text-xs font-mono">
+        <button id="tabBtnSheets" onclick="switchDrawerTab('sheets')" class="pb-2.5 border-b-2 border-limepulse text-limepulse font-semibold cursor-pointer">
+          1. Google Sheets
+        </button>
+        <button id="tabBtnPaste" onclick="switchDrawerTab('paste')" class="pb-2.5 border-b-2 border-transparent text-sand/60 hover:text-sand cursor-pointer">
+          2. Paste Tabel
+        </button>
+        <button id="tabBtnShare" onclick="switchDrawerTab('share')" class="pb-2.5 border-b-2 border-transparent text-sand/60 hover:text-sand cursor-pointer">
+          3. Link Kru & Audiens
+        </button>
+        <button id="tabBtnDb" onclick="switchDrawerTab('db')" class="pb-2.5 border-b-2 border-transparent text-sand/60 hover:text-sand cursor-pointer">
+          4. Database
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <!-- Event Title Input (Global) -->
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-earth mb-1.5">Nama Acara / Stage</label>
           <input
             id="eventTitleInput"
             type="text"
-            placeholder="Contoh: BIP FUN RUN 2026 — MAIN STAGE"
-            class="w-full rounded-xl border border-obsidian-border bg-obsidian-surface px-3.5 py-2 text-xs font-semibold text-cream placeholder-cream-muted/40 focus:border-limepulse/60 focus:outline-none"
+            placeholder="Contoh: UNJUK KABISA VOL. 2 — MAIN STAGE"
+            oninput="updateEventTitle(this.value)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-earth/40 text-sm text-sand placeholder:text-sand/30 focus:outline-none focus:border-limepulse"
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button id="saveCurrentRundownBtn" type="button" class="flex-1 rounded-xl bg-limepulse px-3 py-2 text-xs font-extrabold text-obsidian-bg hover:bg-limepulse-deep transition">
-            Simpan / Update
-          </button>
-          <button id="saveAsNewRundownBtn" type="button" class="rounded-xl border border-taupe/50 bg-obsidian-elevated px-3 py-2 text-xs font-semibold text-cream hover:border-limepulse/50 transition">
-            Simpan Baru
-          </button>
-          <button id="clearStageBtn" type="button" class="rounded-xl border border-red-900/50 bg-red-950/30 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-900/40 transition" title="Kosongkan layar">
-            Clear
-          </button>
-        </div>
-
-        <!-- Saved Rundowns Selector -->
-        <div class="pt-2 border-t border-obsidian-border/80 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-cream-muted">Daftar Rundown Tersimpan</span>
-            <div class="flex items-center gap-2">
-              <button id="exportJsonBtn" type="button" class="text-[10px] font-semibold text-limepulse hover:underline">Export JSON</button>
-              <span class="text-obsidian-border">|</span>
-              <label for="importJsonInput" class="cursor-pointer text-[10px] font-semibold text-cream-muted hover:text-cream hover:underline">Import JSON</label>
-              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
-            </div>
+        <!-- TAB 1: GOOGLE SHEETS UNIVERSAL -->
+        <div id="tabPanelSheets" class="space-y-4">
+          <div class="p-3.5 rounded-xl border border-earth/30 bg-white/[0.02] text-xs text-sand/75 space-y-1.5">
+            <p class="font-semibold text-sand">Cara Koneksi Universal Google Sheets:</p>
+            <p>1. Pastikan akses Google Sheet diset ke <span class="text-limepulse font-mono">Anyone with the link (Viewer)</span>.</p>
+            <p>2. Tempel URL Google Sheet di bawah. Sistem otomatis membaca format kolom waktu, sesi, PIC, maupun kolom Jobdesk.</p>
           </div>
-          <div id="savedRundownsList" class="max-h-36 space-y-1.5 overflow-y-auto pr-1">
-            <!-- Populated dynamically from Firestore / LocalStorage -->
-          </div>
-        </div>
-      </div>
 
-      <!-- 2. UNIVERSAL GOOGLE SHEETS IMPORTER -->
-      <div class="space-y-3 rounded-2xl border border-obsidian-border bg-obsidian-bg/70 p-4">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-cream">1. Impor dari Google Sheets</span>
-          <span class="rounded-md bg-obsidian-elevated px-2 py-0.5 font-mono text-[10px] text-taupe">Universal Parser</span>
-        </div>
-
-        <!-- URL Sync -->
-        <div class="space-y-1.5">
-          <label for="sheetUrlInput" class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted">
-            Link Google Sheets (Publik)
-          </label>
-          <div class="flex gap-2">
+          <div>
+            <label class="block text-[11px] font-mono uppercase tracking-wider text-earth mb-1.5">URL Google Sheets</label>
             <input
               id="sheetUrlInput"
               type="url"
-              placeholder="Tempel link https://docs.google.com/spreadsheets/d/..."
-              class="flex-1 rounded-xl border border-obsidian-border bg-obsidian-surface px-3 py-2 text-xs text-cream placeholder-cream-muted/40 focus:border-limepulse/60 focus:outline-none"
+              placeholder="https://docs.google.com/spreadsheets/d/..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-earth/40 text-xs font-mono text-sand placeholder:text-sand/30 focus:outline-none focus:border-limepulse"
             />
-            <button id="fetchSheetBtn" type="button" class="rounded-xl bg-limepulse px-3.5 py-2 text-xs font-extrabold text-obsidian-bg hover:bg-limepulse-deep transition shrink-0">
-              Tarik Data
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-earth mb-1.5">Tab GID (Opsional)</label>
+              <input
+                id="sheetGidInput"
+                type="text"
+                placeholder="0 (otomatis dari URL)"
+                class="w-full px-3.5 py-2 rounded-xl bg-white/[0.03] border border-earth/40 text-xs font-mono text-sand placeholder:text-sand/30 focus:outline-none focus:border-limepulse"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase tracking-wider text-earth mb-1.5">Auto-Sync Live</label>
+              <select
+                id="autoSyncSelect"
+                onchange="setAutoSyncInterval(Number(this.value))"
+                class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-earth/40 text-xs font-mono text-sand focus:outline-none focus:border-limepulse"
+              >
+                <option value="0">Manual</option>
+                <option value="30">Setiap 30 Detik</option>
+                <option value="60" selected>Setiap 60 Detik</option>
+                <option value="180">Setiap 3 Menit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button
+              onclick="importFromGoogleSheet()"
+              id="fetchSheetBtn"
+              class="px-4 py-2.5 rounded-xl bg-limepulse text-obsidian font-semibold text-xs hover:brightness-110 transition cursor-pointer"
+            >
+              Tarik & Sinkronkan Sheet
+            </button>
+            <button
+              onclick="openSessionModal()"
+              class="px-4 py-2.5 rounded-xl border border-earth/45 text-sand/85 text-xs hover:border-limepulse hover:text-limepulse transition cursor-pointer"
+            >
+              + Tambah Sesi Manual
             </button>
           </div>
-          <p id="sheetUrlHelp" class="text-[11px] text-cream-muted/80 leading-relaxed">
-            Mendukung link edit biasa, link <code class="text-cream">/pubhtml</code>, atau tab spesifik (<code class="text-cream">gid=...</code>). Jika sheet bersifat privat, copy sel di Google Sheets lalu paste di bawah.
+
+          <div id="sheetFeedback" class="hidden text-xs font-mono p-3 rounded-xl border"></div>
+
+          <!-- Manual Column Mapper (Shown after fetch/paste if user wants custom mapping) -->
+          <div id="columnMapperBox" class="hidden p-4 rounded-xl border border-earth/35 bg-white/[0.02] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-limepulse">Pemetaan Kolom Google Sheet</span>
+              <span class="text-[11px] font-mono text-earth" id="detectedRowsBadge">0 baris</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10px] font-mono text-earth mb-1">Kolom Waktu Mulai / Rentang</label>
+                <select id="mapStartCol" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-earth/40 text-sand"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-earth mb-1">Kolom Selesai / Durasi</label>
+                <select id="mapEndCol" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-earth/40 text-sand"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-earth mb-1">Kolom Nama Sesi / Acara</label>
+                <select id="mapTitleCol" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-earth/40 text-sand"></select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-earth mb-1">Kolom PIC / Stage / Catatan</label>
+                <select id="mapPicCol" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-earth/40 text-sand"></select>
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[10px] font-mono text-earth mb-1">Kolom Jobdesk Crew (Opsional)</label>
+                <select id="mapJobdeskCol" class="w-full px-2.5 py-1.5 rounded-lg bg-obsidian border border-earth/40 text-sand"></select>
+              </div>
+            </div>
+            <button
+              onclick="applyColumnMapping()"
+              class="w-full py-2 rounded-lg bg-limepulse/15 border border-limepulse/40 text-limepulse font-semibold text-xs hover:bg-limepulse hover:text-obsidian transition cursor-pointer"
+            >
+              Terapkan Pemetaan Kolom
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: PASTE TABEL LANGSUNG -->
+        <div id="tabPanelPaste" class="hidden space-y-4">
+          <p class="text-xs text-sand/75 leading-relaxed">
+            Blok sel di Google Sheets atau Excel (<span class="font-mono text-limepulse">Ctrl+C</span>), lalu tempel di bawah. Mendukung format jam tunggal (<span class="font-mono">08:00</span>), rentang (<span class="font-mono">08:00 - 09:15</span>), maupun durasi menit.
           </p>
+          <textarea
+            id="pasteRawInput"
+            rows="7"
+            placeholder="08:00	08:30	Open Gate & Registrasi	FOH & Ticketing&#10;08:30	09:00	Opening Ceremony	Stage Manager"
+            class="w-full p-3.5 rounded-xl bg-white/[0.03] border border-earth/40 text-xs font-mono text-sand placeholder:text-sand/25 focus:outline-none focus:border-limepulse"
+          ></textarea>
+          <button
+            onclick="importFromPastedText()"
+            class="px-4 py-2.5 rounded-xl bg-limepulse text-obsidian font-semibold text-xs hover:brightness-110 transition cursor-pointer"
+          >
+            Proses & Muat Rundown
+          </button>
         </div>
 
-        <!-- Direct Copy-Paste Area -->
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-center justify-between">
-            <label for="rawSheetInput" class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted">
-              Atau Paste Langsung Sel dari Google Sheets / Excel
+        <!-- TAB 3: SHARE LINK KRU & AUDIENS (VERCEL ZERO-CONFIG) -->
+        <div id="tabPanelShare" class="hidden space-y-4">
+          <div class="p-3.5 rounded-xl border border-earth/30 bg-white/[0.02] text-xs text-sand/75 space-y-1">
+            <p class="font-semibold text-sand">Zero-Config Links untuk Vercel:</p>
+            <p>Saat link ini dibuka, sistem otomatis menarik jadwal terbaru dari Google Sheets dan mengunci halaman sesuai peran penerima.</p>
+          </div>
+
+          <!-- Crew Link Card -->
+          <div class="p-4 rounded-xl border border-earth/40 bg-white/[0.02] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-limepulse">1. Link Monitoring Kru (Zero-Config)</span>
+              <span class="text-[10px] font-mono text-earth">Tampil Jobdesk + Checklist</span>
+            </div>
+            <p class="text-[11px] text-sand/65">
+              Kru memantau sesi berjalan dan mencentang tugas Markdown per sesi tanpa tombol edit/konfigurasi.
+            </p>
+            <div class="flex gap-2">
+              <input
+                id="crewLinkOutput"
+                type="text"
+                readonly
+                class="flex-1 px-3 py-2 rounded-lg bg-obsidian border border-earth/35 text-[11px] font-mono text-sand/80"
+              />
+              <button
+                onclick="copyShareLink('crew')"
+                class="px-3.5 py-2 rounded-lg bg-limepulse text-obsidian font-semibold text-xs hover:brightness-110 transition shrink-0 cursor-pointer"
+              >
+                Salin
+              </button>
+            </div>
+          </div>
+
+          <!-- Audience Preview Only Link Card -->
+          <div class="p-4 rounded-xl border border-earth/40 bg-white/[0.02] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-sand">2. Link Preview Audiens (Public Read-Only)</span>
+              <span class="text-[10px] font-mono text-earth">Tanpa Jobdesk Internal</span>
+            </div>
+            <p class="text-[11px] text-sand/65">
+              Menyembunyikan seluruh jobdesk kru, catatan PIC internal, dan kontrol waktu. Audiens hanya melihat sesi yang sedang berlangsung.
+            </p>
+            <div class="flex gap-2">
+              <input
+                id="audienceLinkOutput"
+                type="text"
+                readonly
+                class="flex-1 px-3 py-2 rounded-lg bg-obsidian border border-earth/35 text-[11px] font-mono text-sand/80"
+              />
+              <button
+                onclick="copyShareLink('audience')"
+                class="px-3.5 py-2 rounded-lg border border-limepulse/50 bg-limepulse/15 text-limepulse font-semibold text-xs hover:bg-limepulse hover:text-obsidian transition shrink-0 cursor-pointer"
+              >
+                Salin
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: DATABASE & BACKUP -->
+        <div id="tabPanelDb" class="hidden space-y-4">
+          <div class="p-4 rounded-xl border border-earth/35 bg-white/[0.02] space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-sand/70">Status Penyimpanan Lokal & Cloud:</span>
+              <span id="dbStorageBadge" class="font-mono text-limepulse">Tersimpan Otomatis</span>
+            </div>
+            <p class="text-[11px] text-sand/60 leading-relaxed">
+              Setiap perubahan sesi, jobdesk Markdown, dan status centang kru otomatis tersimpan. Gunakan Export/Import JSON untuk memindahkan konfigurasi antar perangkat.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button
+              onclick="exportDatabaseJson()"
+              class="px-4 py-2.5 rounded-xl border border-earth/45 text-sand text-xs font-medium hover:border-limepulse hover:text-limepulse transition cursor-pointer"
+            >
+              Export Backup (.JSON)
+            </button>
+            <label class="px-4 py-2.5 rounded-xl border border-earth/45 text-sand text-xs font-medium hover:border-limepulse hover:text-limepulse transition cursor-pointer">
+              Import Backup (.JSON)
+              <input type="file" accept=".json" onchange="importDatabaseJson(event)" class="hidden" />
             </label>
-            <button id="parsePreviewBtn" type="button" class="text-[11px] font-semibold text-limepulse hover:underline">
-              Deteksi Kolom
+            <button
+              onclick="clearAllRundown()"
+              class="px-4 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-medium hover:bg-red-500/10 transition cursor-pointer"
+            >
+              Kosongkan Semua Data
             </button>
           </div>
-          <textarea
-            id="rawSheetInput"
-            rows="6"
-            placeholder="Blok tabel rundown di Google Sheets (Ctrl+C) lalu tempel di sini (Ctrl+V). Mendukung berbagai urutan kolom, format jam (08:00, 8.00, 08:00-09:30), maupun baris durasi."
-            class="w-full rounded-xl border border-obsidian-border bg-obsidian-surface p-3 font-mono text-xs text-cream placeholder-cream-muted/40 focus:border-limepulse/60 focus:outline-none"
-          ></textarea>
-        </div>
-
-        <!-- INTERACTIVE COLUMN MAPPING BAR (Revealed after parsing/detecting) -->
-        <div id="columnMappingPanel" class="hidden rounded-xl border border-taupe/45 bg-obsidian-surface p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-limepulse">Pemetaan Kolom Terdeteksi</span>
-            <span id="detectedRowsBadge" class="font-mono text-[10px] text-cream-muted">0 baris valid</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">Jam Mulai / Rentang</label>
-              <select id="mapStartCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">Jam Selesai / Durasi</label>
-              <select id="mapEndCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">Nama Sesi / Acara *</label>
-              <select id="mapTitleCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-cream-muted mb-1">PIC / Lokasi / Catatan</label>
-              <select id="mapNoteCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-            <div class="col-span-2">
-              <label class="block text-[10px] text-cream-muted mb-1">Kolom Jobdesk Crew (Opsional - Otomatis jadi Markdown)</label>
-              <select id="mapJobdeskCol" class="w-full rounded-lg border border-obsidian-border bg-obsidian-bg px-2 py-1.5 text-xs text-cream focus:border-limepulse focus:outline-none"></select>
-            </div>
-          </div>
-        </div>
-
-        <button id="applyPasteBtn" type="button" class="w-full rounded-xl border border-limepulse/50 bg-limepulse/15 py-2.5 text-xs font-extrabold uppercase tracking-wider text-limepulse hover:bg-limepulse hover:text-obsidian-bg transition">
-          Terapkan ke Layar Teleprompter
-        </button>
-      </div>
-
-      <!-- 3. SIMULATION SCRUBBER & SPEED -->
-      <div class="rounded-2xl border border-obsidian-border bg-obsidian-bg/80 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-cream-muted">Mode Simulasi / Dry-Run</span>
-          <span id="simTimeReadout" class="font-mono text-xs font-bold text-cream">08:00:00</span>
-        </div>
-        <input id="simTimelineSlider" type="range" min="0" max="1439" value="480" class="w-full" />
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-1.5">
-            <button data-speed="1" class="sim-speed-btn rounded-lg border border-obsidian-border bg-obsidian-elevated px-2.5 py-1 font-mono text-[11px] font-bold text-cream-muted hover:text-cream">1x</button>
-            <button data-speed="10" class="sim-speed-btn rounded-lg border border-limepulse/50 bg-limepulse/15 px-2.5 py-1 font-mono text-[11px] font-bold text-limepulse">10x</button>
-            <button data-speed="60" class="sim-speed-btn rounded-lg border border-obsidian-border bg-obsidian-elevated px-2.5 py-1 font-mono text-[11px] font-bold text-cream-muted hover:text-cream">60x</button>
-          </div>
-          <button id="resetLiveNowBtn" type="button" class="rounded-lg border border-taupe/40 px-2.5 py-1 text-[11px] font-semibold text-cream-muted hover:text-cream transition">
-            Kembali ke Real-Time
-          </button>
         </div>
       </div>
     </div>
-  </aside>
+  </div>
 
-  <!-- PER-SESSION MARKDOWN CREW JOBDESK & SESSION EDITOR MODAL -->
-  <div id="sessionModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-taupe/45 bg-obsidian-surface text-cream shadow-2xl">
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-obsidian-border px-6 py-4">
-        <div class="flex items-center gap-2.5">
-          <span class="h-2.5 w-2.5 rounded-full bg-limepulse"></span>
-          <h3 id="modalHeaderTitle" class="font-display text-sm font-bold uppercase tracking-widest text-cream">
-            Edit Sesi & Jobdesk Crew (Markdown)
-          </h3>
-        </div>
-        <button id="closeSessionModalBtn" type="button" class="rounded-full p-1.5 text-cream-muted hover:bg-obsidian-elevated hover:text-cream transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+  <!-- Session & Markdown Jobdesk Modal -->
+  <div id="sessionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeSessionModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-2xl bg-obsidian border border-earth/45 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-earth/30 flex items-center justify-between">
+        <h3 id="sessionModalTitle" class="font-display text-sm tracking-[0.15em] uppercase text-sand">
+          Detail Sesi & Jobdesk Crew (Markdown)
+        </h3>
+        <button onclick="closeSessionModal()" class="p-1.5 rounded-full text-sand/60 hover:text-limepulse cursor-pointer">✕</button>
       </div>
 
-      <!-- Modal Body -->
-      <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="editSessionId" />
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">Jam Mulai</label>
-            <input id="modalStartInput" type="text" placeholder="08:00" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3 py-2 font-mono text-xs text-cream focus:border-limepulse focus:outline-none" />
+            <label class="block text-[11px] font-mono text-earth mb-1">Jam Mulai (HH:MM)</label>
+            <input id="modalStart" type="text" placeholder="08:00" class="w-full px-3 py-2 rounded-xl bg-white/[0.03] border border-earth/40 text-xs font-mono text-sand focus:outline-none focus:border-limepulse" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">Jam Selesai</label>
-            <input id="modalEndInput" type="text" placeholder="08:30" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3 py-2 font-mono text-xs text-cream focus:border-limepulse focus:outline-none" />
+            <label class="block text-[11px] font-mono text-earth mb-1">Jam Selesai (HH:MM)</label>
+            <input id="modalEnd" type="text" placeholder="08:45" class="w-full px-3 py-2 rounded-xl bg-white/[0.03] border border-earth/40 text-xs font-mono text-sand focus:outline-none focus:border-limepulse" />
           </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">PIC / Ringkasan Singkat</label>
-            <input id="modalNoteInput" type="text" placeholder="Stage Manager • FOH Audio" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3 py-2 text-xs text-cream focus:border-limepulse focus:outline-none" />
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-[11px] font-mono text-earth mb-1">PIC / Lokasi</label>
+            <input id="modalPic" type="text" placeholder="Stage / FOH" class="w-full px-3 py-2 rounded-xl bg-white/[0.03] border border-earth/40 text-xs text-sand focus:outline-none focus:border-limepulse" />
           </div>
         </div>
 
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-widest text-cream-muted mb-1">Judul Sesi / Mata Acara</label>
-          <input id="modalTitleInput" type="text" placeholder="Nama Sesi Acara" class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg px-3.5 py-2.5 text-sm font-bold text-cream focus:border-limepulse focus:outline-none" />
+          <label class="block text-[11px] font-mono text-earth mb-1">Judul Sesi</label>
+          <input id="modalTitle" type="text" placeholder="Nama sesi acara..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-earth/40 text-sm text-sand focus:outline-none focus:border-limepulse" />
         </div>
 
-        <!-- Markdown Editor + Live Preview Split -->
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="text-[10px] font-bold uppercase tracking-widest text-limepulse">
-              Jobdesk Crew (Format Markdown)
-            </label>
-            <!-- Quick Markdown Formatting Toolbar -->
-            <div class="flex flex-wrap items-center gap-1">
-              <button type="button" data-md-insert="### " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-cream-muted hover:border-limepulse/50 hover:text-cream">H3</button>
-              <button type="button" data-md-insert="**Teks Tebal**" class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] font-bold text-cream-muted hover:border-limepulse/50 hover:text-cream">B</button>
-              <button type="button" data-md-insert="- [ ] " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-limepulse hover:border-limepulse/50">[ ] Checklist</button>
-              <button type="button" data-md-insert="- " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-cream-muted hover:border-limepulse/50 hover:text-cream">• List</button>
-              <button type="button" data-md-insert="> " class="md-tool-btn rounded-md border border-obsidian-border bg-obsidian-bg px-2 py-0.5 font-mono text-[11px] text-cream-muted hover:border-limepulse/50 hover:text-cream">Quote</button>
+        <!-- Markdown Toolbar -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label class="text-[11px] font-mono text-limepulse uppercase tracking-wider">Jobdesk Crew (Markdown)</label>
+            <div class="flex items-center gap-1 text-[11px] font-mono">
+              <button type="button" onclick="insertMdSnippet('### ')" class="px-2 py-0.5 rounded bg-white/5 hover:bg-limepulse/20 text-sand">H3</button>
+              <button type="button" onclick="insertMdSnippet('**', '**')" class="px-2 py-0.5 rounded bg-white/5 hover:bg-limepulse/20 text-sand font-bold">B</button>
+              <button type="button" onclick="insertMdSnippet('- [ ] ')" class="px-2 py-0.5 rounded bg-white/5 hover:bg-limepulse/20 text-limepulse">- [ ] Task</button>
+              <button type="button" onclick="insertMdSnippet('- ')" class="px-2 py-0.5 rounded bg-white/5 hover:bg-limepulse/20 text-sand">• List</button>
+              <button type="button" onclick="insertMdSnippet('> ')" class="px-2 py-0.5 rounded bg-white/5 hover:bg-limepulse/20 text-sand">Quote</button>
             </div>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <textarea
-              id="modalMarkdownInput"
-              rows="8"
-              placeholder="### Stage & Lighting&#10;- [ ] Cek mic wireless 1 & 2&#10;- [ ] Standby spotlight tengah&#10;**Catatan:** Tunggu aba-aba Show Director"
-              class="w-full rounded-xl border border-obsidian-border bg-obsidian-bg p-3 font-mono text-xs text-cream placeholder-cream-muted/35 focus:border-limepulse focus:outline-none leading-relaxed"
+              id="modalJobdeskMd"
+              rows="7"
+              oninput="updateMdPreview()"
+              placeholder="### Stage & Sound&#10;- [ ] Cek mic wireless MC 1 & 2&#10;- [ ] Standby bumper audio pembuka&#10;> Cue masuk setelah lampu panggung redup"
+              class="w-full p-3 rounded-xl bg-white/[0.03] border border-earth/40 text-xs font-mono text-sand placeholder:text-sand/25 focus:outline-none focus:border-limepulse"
             ></textarea>
-
-            <div class="rounded-xl border border-obsidian-border/80 bg-obsidian-bg/60 p-3 overflow-y-auto max-h-[215px]">
-              <div class="text-[9px] font-bold uppercase tracking-widest text-cream-muted/60 mb-1.5">Live Preview</div>
-              <div id="modalMarkdownPreview" class="md-jobdesk text-xs text-cream/90">
-                <span class="text-cream-muted/50 italic">Pratinjau jobdesk crew akan tampil di sini...</span>
-              </div>
+            <div class="p-3 rounded-xl bg-white/[0.02] border border-earth/30 overflow-y-auto max-h-48">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-earth mb-1.5">Live Preview</div>
+              <div id="modalMdPreview" class="md-render text-xs text-sand/85"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Modal Footer -->
-      <div class="flex items-center justify-between border-t border-obsidian-border px-6 py-3.5 bg-obsidian-bg/60">
-        <button id="deleteSessionBtn" type="button" class="rounded-xl border border-red-900/50 bg-red-950/30 px-3.5 py-2 text-xs font-semibold text-red-300 hover:bg-red-900/50 transition">
+      <div class="px-6 py-4 border-t border-earth/30 flex items-center justify-between">
+        <button
+          id="deleteSessionBtn"
+          type="button"
+          onclick="deleteCurrentModalSession()"
+          class="hidden px-3.5 py-2 rounded-xl text-xs text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+        >
           Hapus Sesi
         </button>
-        <div class="flex items-center gap-2">
-          <button id="cancelSessionModalBtn" type="button" class="rounded-xl border border-obsidian-border px-4 py-2 text-xs font-semibold text-cream-muted hover:text-cream transition">
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button type="button" onclick="closeSessionModal()" class="px-4 py-2 rounded-xl border border-earth/40 text-xs text-sand/80 hover:text-sand cursor-pointer">
             Batal
           </button>
-          <button id="saveSessionModalBtn" type="button" class="rounded-xl bg-limepulse px-5 py-2 text-xs font-extrabold text-obsidian-bg hover:bg-limepulse-deep transition">
+          <button type="button" onclick="saveSessionFromModal()" class="px-5 py-2 rounded-xl bg-limepulse text-obsidian font-semibold text-xs hover:brightness-110 transition cursor-pointer">
             Simpan Sesi
           </button>
         </div>
@@ -718,1778 +668,1317 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 right-6 z-50 hidden px-4 py-2.5 rounded-xl bg-obsidian border border-limepulse/50 text-xs font-mono text-limepulse shadow-2xl"></div>
 
-    (function () {
-      'use strict';
+  <script>
+    const STORAGE_KEY = 'kabisa_rundown_teleprompter_v2';
 
-      /* =====================================================================
-         1. GREEN PARTICLE DUSK ANIMATION (ENTRANCE SPLASH -> AMBIENT DUSK)
-         ===================================================================== */
-      const canvas = document.getElementById('particleDuskCanvas');
+    const state = {
+      eventTitle: 'LIVE RUNDOWN MONITOR',
+      sheetUrl: '',
+      sheetGid: '',
+      autoSyncSec: 60,
+      offsetMinutes: 0,
+      isSimulated: false,
+      simSeconds: 8 * 3600,
+      viewMode: 'operator', // 'operator' | 'crew' | 'audience'
+      isLocked: false,
+      previewingAudience: false,
+      sessions: [],
+      expandedJobdesks: {},
+      rawMatrix: [],
+      colMap: { start: 0, end: 1, title: 2, pic: 3, jobdesk: -1 },
+      lastActiveId: null,
+    };
+
+    let autoSyncTimer = null;
+
+    // ---------------------------------------------------------
+    // 1. GREEN PARTICLE DUSK ANIMATION (CANVAS)
+    // ---------------------------------------------------------
+    function initParticleDusk() {
+      const canvas = document.getElementById('particleCanvas');
       const ctx = canvas.getContext('2d');
-      let width = 0;
-      let height = 0;
-      let particles = [];
-      let duskEnabled = true;
-      const appStartTime = performance.now();
-      const INTRO_DURATION_MS = 4500;
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
 
-      function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
 
-      class DuskParticle {
-        constructor(initialSpread = true) {
-          this.reset(initialSpread);
-        }
+      const startTime = performance.now();
+      const totalParticles = 78;
+      const particles = Array.from({ length: totalParticles }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -Math.random() * 0.55 - 0.15,
+        alpha: Math.random() * 0.65 + 0.25,
+        phase: Math.random() * Math.PI * 2,
+      }));
 
-        reset(initialSpread = false) {
-          this.x = Math.random() * width;
-          this.y = initialSpread ? Math.random() * height : height + Math.random() * 40;
-          this.size = Math.random() * 2.4 + 0.7;
-          this.speedY = -(Math.random() * 0.48 + 0.16);
-          this.driftAmp = Math.random() * 0.65 + 0.15;
-          this.driftFreq = Math.random() * 0.015 + 0.004;
-          this.phase = Math.random() * Math.PI * 2;
-          this.alphaBase = Math.random() * 0.55 + 0.2;
-          const roll = Math.random();
-          if (roll < 0.72) {
-            this.color = '118, 255, 3'; // Electric Lime
-          } else if (roll < 0.92) {
-            this.color = '52, 211, 153'; // Soft Emerald Dusk
-          } else {
-            this.color = '244, 241, 234'; // Warm Cream Dust
-          }
-        }
+      function render(now) {
+        const elapsed = (now - startTime) / 1000;
+        // Intro dusk burst for the first 3.5s, then settles into subtle ambient dusk
+        const duskMultiplier = elapsed < 3.5 ? 1 - (elapsed / 3.5) * 0.62 : 0.38;
 
-        update(t) {
-          this.y += this.speedY;
-          this.x += Math.sin(t * this.driftFreq + this.phase) * this.driftAmp;
-          if (this.y < -20) this.reset(false);
-          if (this.x < -20) this.x = width + 20;
-          if (this.x > width + 20) this.x = -20;
-        }
-
-        draw(t, intensityMultiplier) {
-          const twinkle = 0.65 + 0.35 * Math.sin(t * 0.003 + this.phase);
-          const alpha = Math.min(1, this.alphaBase * twinkle * intensityMultiplier);
-          if (alpha <= 0.01) return;
-
-          const glowRadius = this.size * 4.2;
-          const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, glowRadius);
-          grad.addColorStop(0, `rgba(${this.color}, ${alpha})`);
-          grad.addColorStop(0.45, `rgba(${this.color}, ${alpha * 0.32})`);
-          grad.addColorStop(1, `rgba(${this.color}, 0)`);
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, glowRadius, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = `rgba(${this.color}, ${Math.min(1, alpha * 1.35)})`;
-          ctx.beginPath();
-          ctx.arc(this.x, this.y, this.size * 0.65, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      function initParticles() {
-        resizeCanvas();
-        const count = Math.min(95, Math.max(42, Math.floor((width * height) / 16000)));
-        particles = Array.from({ length: count }, () => new DuskParticle(true));
-      }
-
-      function animateParticles(now) {
         ctx.clearRect(0, 0, width, height);
-        if (duskEnabled) {
-          const elapsed = now - appStartTime;
-          let intensity = 0.45;
-          if (elapsed < INTRO_DURATION_MS) {
-            const progress = elapsed / INTRO_DURATION_MS;
-            const easeOut = 1 - Math.pow(1 - progress, 3);
-            intensity = 1.35 - (1.35 - 0.45) * easeOut;
-          }
-          for (let i = 0; i < particles.length; i++) {
-            particles[i].update(now);
-            particles[i].draw(now, intensity);
-          }
+
+        // Subtle radial dusk glow at top-center during initial entry
+        if (elapsed < 4.5) {
+          const glowAlpha = Math.max(0, (1 - elapsed / 4.5) * 0.14);
+          const grad = ctx.createRadialGradient(width * 0.5, height * 0.35, 10, width * 0.5, height * 0.35, Math.max(width, height) * 0.55);
+          grad.addColorStop(0, `rgba(118, 255, 3, ${glowAlpha})`);
+          grad.addColorStop(1, 'rgba(9, 10, 9, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, width, height);
         }
-        requestAnimationFrame(animateParticles);
-      }
 
-      window.addEventListener('resize', resizeCanvas);
+        for (const p of particles) {
+          p.x += p.vx + Math.sin(elapsed + p.phase) * 0.18;
+          p.y += p.vy;
 
-      /* =====================================================================
-         2. APPLICATION STATE & PERSISTENCE (FIRESTORE + VERCEL LOCAL FALLBACK)
-         ===================================================================== */
-      const LOCAL_STORAGE_KEY = 'kabisa_rundown_teleprompter_v2';
-      let cues = []; // Starts strictly EMPTY on first open (Clean Slate)
-      let currentRundownId = 'default_rundown';
-      let savedRundownsMap = {}; // { [id]: { id, title, cues, sheetUrl, updatedAt } }
-      let offsetMinutes = 0;
-      let isClockPaused = false;
-      let isSimMode = false;
-      let simSecondsOfDay = 8 * 3600;
-      let simSpeed = 10;
-      let lastFrameTimestamp = performance.now();
-      let lastActiveIndex = -2;
-      let userManualScrollUntil = 0;
-      let isLargeScale = false;
-      let expandedJobdeskIndices = new Set();
-      let editingCueIndex = -1;
+          if (p.y < -10) {
+            p.y = height + 10;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
 
-      // Firebase / Cloud Persistence Handles
-      let db = null;
-      let auth = null;
-      let currentUser = null;
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'kabisa-rundown-teleprompter';
+          const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 2 + p.phase);
+          const finalAlpha = p.alpha * twinkle * duskMultiplier;
 
-      // DOM References
-      const emptyStateContainer = document.getElementById('emptyStateContainer');
-      const cueListEl = document.getElementById('cueList');
-      const lyricViewportEl = document.getElementById('lyricViewport');
-      const digitalClockEl = document.getElementById('digitalClock');
-      const statusPillEl = document.getElementById('statusPill');
-      const statusDotEl = document.getElementById('statusDot');
-      const statusTextEl = document.getElementById('statusText');
-      const syncStatusBadge = document.getElementById('syncStatusBadge');
-      const syncStatusDot = document.getElementById('syncStatusDot');
-      const syncStatusText = document.getElementById('syncStatusText');
-      const drawerSyncLabel = document.getElementById('drawerSyncLabel');
-      const delayResetBtn = document.getElementById('delayResetBtn');
-      const quickSimBtn = document.getElementById('quickSimBtn');
-      const quickSimLabel = document.getElementById('quickSimLabel');
-      const pausePlayBtn = document.getElementById('pausePlayBtn');
-      const pausePlayLabel = document.getElementById('pausePlayLabel');
-      const clockPlayIcon = document.getElementById('clockPlayIcon');
-      const simTimelineSlider = document.getElementById('simTimelineSlider');
-      const simTimeReadout = document.getElementById('simTimeReadout');
-      const rawSheetInput = document.getElementById('rawSheetInput');
-      const sheetUrlInput = document.getElementById('sheetUrlInput');
-      const eventTitleInput = document.getElementById('eventTitleInput');
-      const headerEventTitle = document.getElementById('headerEventTitle');
-      const dataDrawer = document.getElementById('dataDrawer');
-      const drawerBackdrop = document.getElementById('drawerBackdrop');
-      const savedRundownsList = document.getElementById('savedRundownsList');
-      const toastBanner = document.getElementById('toastBanner');
-      const toastText = document.getElementById('toastText');
-
-      // Column Mapping DOM
-      const columnMappingPanel = document.getElementById('columnMappingPanel');
-      const detectedRowsBadge = document.getElementById('detectedRowsBadge');
-      const mapStartCol = document.getElementById('mapStartCol');
-      const mapEndCol = document.getElementById('mapEndCol');
-      const mapTitleCol = document.getElementById('mapTitleCol');
-      const mapNoteCol = document.getElementById('mapNoteCol');
-      const mapJobdeskCol = document.getElementById('mapJobdeskCol');
-      let parsedGridCache = null; // { rows: string[][], headerRowIdx: number }
-
-      // Modal DOM
-      const sessionModalBackdrop = document.getElementById('sessionModalBackdrop');
-      const modalHeaderTitle = document.getElementById('modalHeaderTitle');
-      const modalStartInput = document.getElementById('modalStartInput');
-      const modalEndInput = document.getElementById('modalEndInput');
-      const modalNoteInput = document.getElementById('modalNoteInput');
-      const modalTitleInput = document.getElementById('modalTitleInput');
-      const modalMarkdownInput = document.getElementById('modalMarkdownInput');
-      const modalMarkdownPreview = document.getElementById('modalMarkdownPreview');
-      const deleteSessionBtn = document.getElementById('deleteSessionBtn');
-
-      let toastTimer = null;
-      function showToast(message) {
-        toastText.textContent = message;
-        toastBanner.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastBanner.classList.add('hidden');
-        }, 3400);
-      }
-
-      function updateSyncIndicator(state, label) {
-        syncStatusText.textContent = label;
-        drawerSyncLabel.textContent = label;
-        syncStatusBadge.classList.remove('hidden');
-        if (state === 'cloud') {
-          syncStatusDot.className = 'h-1.5 w-1.5 rounded-full bg-limepulse';
-        } else if (state === 'local') {
-          syncStatusDot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400';
-        } else {
-          syncStatusDot.className = 'h-1.5 w-1.5 rounded-full bg-taupe animate-pulse';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(118, 255, 3, ${finalAlpha.toFixed(3)})`;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = 'rgba(118, 255, 3, 0.55)';
+          ctx.fill();
         }
+        ctx.shadowBlur = 0;
+        requestAnimationFrame(render);
       }
 
-      function readLocalStore() {
+      requestAnimationFrame(render);
+    }
+
+    // ---------------------------------------------------------
+    // 2. PERSISTENT DATABASE & URL STATE HYDRATION
+    // ---------------------------------------------------------
+    let currentAdminPin = '';
+
+async function saveToDatabase() {
+  const payload = {
+    eventTitle: state.eventTitle,
+    sheetUrl: state.sheetUrl,
+    sheetGid: state.sheetGid,
+    autoSyncSec: state.autoSyncSec,
+    offsetMinutes: state.offsetMinutes,
+    sessions: state.sessions,
+    colMap: state.colMap,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (state.viewMode === 'audience' || state.previewingAudience) return;
+
+  try {
+    const res = await fetch('/api/rundown', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payload, pin: currentAdminPin }),
+    });
+    if (res.status === 401) {
+      const entered = prompt('Masukkan PIN Admin untuk menyimpan ke GitHub:');
+      if (entered !== null) {
+        currentAdminPin = entered;
+        return saveToDatabase();
+      }
+    }
+    if (!res.ok) throw new Error('Gagal simpan ke GitHub');
+    document.getElementById('syncStatusSub').textContent = `Tersimpan di GitHub • ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+  } catch (e) {
+    console.warn('GitHub sync error:', e);
+  }
+  updateShareLinks();
+}
+
+async function loadFromDatabase() {
+  try {
+    const res = await fetch('/api/rundown', { cache: 'no-store' });
+    if (!res.ok) return;
+    const { data } = await res.json();
+    if (!data) return;
+    if (data.eventTitle) state.eventTitle = data.eventTitle;
+    if (data.sheetUrl) state.sheetUrl = data.sheetUrl;
+    if (data.sheetGid) state.sheetGid = data.sheetGid;
+    if (typeof data.autoSyncSec === 'number') state.autoSyncSec = data.autoSyncSec;
+    if (typeof data.offsetMinutes === 'number') state.offsetMinutes = data.offsetMinutes;
+    if (Array.isArray(data.sessions)) state.sessions = data.sessions;
+    if (data.colMap) state.colMap = { ...state.colMap, ...data.colMap };
+  } catch (e) {
+    console.warn('Failed to load from GitHub API:', e);
+  }
+}
+
+    async function hydrateFromUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode');
+      const lock = params.get('lock');
+      const sheet = params.get('sheet');
+      const gid = params.get('gid');
+      const title = params.get('title');
+      const autoSync = params.get('autoSync');
+      const snapshot = params.get('data');
+
+      if (mode === 'crew' || mode === 'audience') {
+        state.viewMode = mode;
+      }
+      if (lock === '1' || mode === 'crew' || mode === 'audience') {
+        state.isLocked = true;
+      }
+      if (title) {
+        state.eventTitle = title;
+      }
+      if (gid) {
+        state.sheetGid = gid;
+      }
+      if (autoSync !== null && !isNaN(Number(autoSync))) {
+        state.autoSyncSec = Number(autoSync);
+      }
+
+      if (snapshot && !sheet) {
         try {
-          const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-          if (!raw) return null;
-          return JSON.parse(raw);
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(snapshot))));
+          if (decoded.t) state.eventTitle = decoded.t;
+          if (Array.isArray(decoded.s)) {
+            state.sessions = decoded.s.map((item, idx) => ({
+              id: `snap_${idx}`,
+              start: item[0] || '08:00',
+              end: item[1] || '08:30',
+              title: item[2] || 'Sesi',
+              pic: '',
+              jobdeskMd: '',
+              checkedTasks: {},
+            }));
+          }
         } catch (e) {
-          return null;
+          console.warn('Snapshot decode error:', e);
         }
       }
 
-      function writeLocalStore(payload) {
-        try {
-          window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
-        } catch (e) {
-          // Ignore storage quota issues gracefully
-        }
+      if (sheet) {
+        state.sheetUrl = sheet;
+        document.getElementById('sheetUrlInput').value = sheet;
+        if (gid) document.getElementById('sheetGidInput').value = gid;
+        await importFromGoogleSheet(true);
       }
+    }
 
-      async function persistCurrentRundown(customId = null, silent = false) {
-        const targetId = customId || currentRundownId || `rundown_${Date.now()}`;
-        currentRundownId = targetId;
-        const title = eventTitleInput.value.trim() || 'Rundown Acara';
-        const record = {
-          id: targetId,
-          title,
-          sheetUrl: sheetUrlInput.value.trim(),
-          cues: JSON.parse(JSON.stringify(cues)),
-          updatedAt: Date.now()
-        };
+    // ---------------------------------------------------------
+    // 3. UNIVERSAL GOOGLE SHEETS & TABULAR PARSER
+    // ---------------------------------------------------------
+    function extractSheetInfo(url) {
+      const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      const gidMatch = url.match(/[#&?]gid=([0-9]+)/);
+      return {
+        sheetId: idMatch ? idMatch[1] : null,
+        gid: gidMatch ? gidMatch[1] : null,
+      };
+    }
 
-        savedRundownsMap[targetId] = record;
-        writeLocalStore({
-          activeId: targetId,
-          rundowns: savedRundownsMap
-        });
-        renderSavedRundownsList();
+    function parseDelimitedText(text) {
+      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter((l) => l.trim() !== '');
+      if (!lines.length) return [];
 
-        if (db && currentUser) {
-          try {
-            updateSyncIndicator('syncing', 'Menyimpan...');
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'rundowns', targetId);
-            await setDoc(docRef, {
-              id: targetId,
-              title: record.title,
-              sheetUrl: record.sheetUrl,
-              cuesJson: JSON.stringify(record.cues),
-              updatedAt: record.updatedAt
-            });
-            updateSyncIndicator('cloud', 'Saved to Cloud');
-            if (!silent) showToast(`Tersimpan ke Cloud: ${title}`);
-          } catch (err) {
-            updateSyncIndicator('local', 'Saved Locally');
-            if (!silent) showToast(`Tersimpan di Browser: ${title}`);
-          }
-        } else {
-          updateSyncIndicator('local', 'Saved Locally');
-          if (!silent) showToast(`Tersimpan di Browser: ${title}`);
+      // Detect delimiter: tab vs comma vs semicolon
+      const sample = lines.slice(0, 5).join('\n');
+      const tabCount = (sample.match(/\t/g) || []).length;
+      const semiCount = (sample.match(/;/g) || []).length;
+      const commaCount = (sample.match(/,/g) || []).length;
+
+      let delimiter = ',';
+      if (tabCount >= commaCount && tabCount >= semiCount && tabCount > 0) delimiter = '\t';
+      else if (semiCount > commaCount) delimiter = ';';
+
+      const rows = [];
+      for (const line of lines) {
+        if (delimiter === '\t') {
+          rows.push(line.split('\t').map((c) => c.trim()));
+          continue;
         }
-      }
-
-      async function deleteSavedRundown(id) {
-        delete savedRundownsMap[id];
-        if (currentRundownId === id) {
-          currentRundownId = `rundown_${Date.now()}`;
-        }
-        writeLocalStore({
-          activeId: currentRundownId,
-          rundowns: savedRundownsMap
-        });
-        renderSavedRundownsList();
-
-        if (db && currentUser) {
-          try {
-            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'rundowns', id);
-            await deleteDoc(docRef);
-          } catch (e) {
-            // Ignore remote delete error if offline
-          }
-        }
-        showToast('Rundown dihapus dari penyimpanan');
-      }
-
-      function loadRundownRecord(record) {
-        if (!record) return;
-        currentRundownId = record.id;
-        cues = Array.isArray(record.cues) ? record.cues : [];
-        eventTitleInput.value = record.title || '';
-        headerEventTitle.textContent = record.title || 'LIVE RUNDOWN TELEPROMPTER';
-        sheetUrlInput.value = record.sheetUrl || '';
-        expandedJobdeskIndices.clear();
-        renderCueElements();
-        lastActiveIndex = -2;
-        writeLocalStore({
-          activeId: currentRundownId,
-          rundowns: savedRundownsMap
-        });
-        renderSavedRundownsList();
-      }
-
-      function renderSavedRundownsList() {
-        const items = Object.values(savedRundownsMap).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        if (!items.length) {
-          savedRundownsList.innerHTML =
-            '<p class="text-[11px] text-cream-muted/60 italic py-1">Belum ada rundown tersimpan.</p>';
-          return;
-        }
-
-        savedRundownsList.innerHTML = '';
-        items.forEach((item) => {
-          const isCurrent = item.id === currentRundownId;
-          const row = document.createElement('div');
-          row.className = `flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
-            isCurrent
-              ? 'border-limepulse/45 bg-limepulse/10 text-cream'
-              : 'border-obsidian-border bg-obsidian-surface/80 text-cream-muted hover:border-taupe/50 hover:text-cream'
-          }`;
-
-          const dateStr = item.updatedAt
-            ? new Date(item.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-            : '';
-
-          row.innerHTML = `
-            <button type="button" class="load-rundown-btn flex-1 text-left min-w-0">
-              <div class="truncate font-bold ${isCurrent ? 'text-limepulse' : 'text-cream'}">${escapeHtml(item.title || 'Tanpa Judul')}</div>
-              <div class="text-[10px] text-cream-muted">${(item.cues || []).length} sesi ${dateStr ? `• ${dateStr}` : ''}</div>
-            </button>
-            <button type="button" class="del-rundown-btn rounded-lg p-1 text-cream-muted hover:bg-red-950/60 hover:text-red-300 transition" title="Hapus">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14H6L5 6"></path>
-              </svg>
-            </button>
-          `;
-
-          row.querySelector('.load-rundown-btn').addEventListener('click', () => {
-            loadRundownRecord(item);
-            showToast(`Memuat: ${item.title}`);
-          });
-
-          row.querySelector('.del-rundown-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            deleteSavedRundown(item.id);
-          });
-
-          savedRundownsList.appendChild(row);
-        });
-      }
-
-      async function initDatabasePersistence() {
-        // Hydrate from localStorage first for instant zero-flicker startup
-        const localData = readLocalStore();
-        if (localData && localData.rundowns) {
-          savedRundownsMap = localData.rundowns;
-          const activeRec = savedRundownsMap[localData.activeId] || Object.values(savedRundownsMap)[0];
-          if (activeRec && Array.isArray(activeRec.cues) && activeRec.cues.length > 0) {
-            loadRundownRecord(activeRec);
-            updateSyncIndicator('local', 'Saved Locally');
-          } else {
-            renderSavedRundownsList();
-          }
-        } else {
-          renderSavedRundownsList();
-        }
-
-        // Initialize Firebase Firestore if configuration is available in runtime environment
-        try {
-          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-            const firebaseConfig = JSON.parse(__firebase_config);
-            const app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-              await signInAnonymously(auth);
-            }
-
-            onAuthStateChanged(auth, (user) => {
-              if (!user) return;
-              currentUser = user;
-              updateSyncIndicator('cloud', 'Cloud Ready');
-
-              const colRef = collection(db, 'artifacts', appId, 'users', user.uid, 'rundowns');
-              onSnapshot(
-                colRef,
-                (snapshot) => {
-                  let hasCloudUpdates = false;
-                  snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    let parsedCues = [];
-                    try {
-                      parsedCues = data.cuesJson ? JSON.parse(data.cuesJson) : [];
-                    } catch (e) {
-                      parsedCues = [];
-                    }
-                    const existing = savedRundownsMap[docSnap.id];
-                    if (!existing || (data.updatedAt || 0) >= (existing.updatedAt || 0)) {
-                      savedRundownsMap[docSnap.id] = {
-                        id: docSnap.id,
-                        title: data.title || 'Rundown Cloud',
-                        sheetUrl: data.sheetUrl || '',
-                        cues: parsedCues,
-                        updatedAt: data.updatedAt || Date.now()
-                      };
-                      hasCloudUpdates = true;
-                    }
-                  });
-
-                  if (hasCloudUpdates) {
-                    writeLocalStore({ activeId: currentRundownId, rundowns: savedRundownsMap });
-                    renderSavedRundownsList();
-                    if (cues.length === 0 && savedRundownsMap[currentRundownId]?.cues?.length > 0) {
-                      loadRundownRecord(savedRundownsMap[currentRundownId]);
-                    }
-                  }
-                  updateSyncIndicator('cloud', 'Saved to Cloud');
-                },
-                () => {
-                  updateSyncIndicator('local', 'Saved Locally');
-                }
-              );
-            });
-          } else {
-            updateSyncIndicator('local', 'Local Storage');
-          }
-        } catch (err) {
-          updateSyncIndicator('local', 'Local Storage');
-        }
-      }
-
-      /* =====================================================================
-         3. UNIVERSAL GOOGLE SHEETS & DELIMITED TEXT PARSER
-         ===================================================================== */
-      function normalizeTimeToken(raw) {
-        if (raw === null || raw === undefined) return null;
-        const str = String(raw).trim();
-        if (!str) return null;
-
-        // Excel / Google Sheets decimal time serial (e.g., 0.333333 -> 08:00)
-        if (/^0?\.\d+$/.test(str)) {
-          const val = parseFloat(str);
-          if (val >= 0 && val < 1) {
-            return Math.round(val * 86400);
-          }
-        }
-
-        // Remove common Indonesian/English timezone suffixes (WIB, WITA, WIT, Jam, Pukul)
-        const cleaned = str
-          .replace(/\b(wib|wita|wit|pukul|jam)\b/gi, '')
-          .replace(/\./g, ':')
-          .trim();
-
-        // Match HH:MM(:SS) with optional AM/PM
-        const match = cleaned.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?$/i);
-        if (!match) return null;
-
-        let h = parseInt(match[1], 10);
-        const m = parseInt(match[2], 10);
-        const s = match[3] ? parseInt(match[3], 10) : 0;
-        const mer = match[4] ? match[4].toLowerCase() : null;
-
-        if (mer === 'pm' && h < 12) h += 12;
-        if (mer === 'am' && h === 12) h = 0;
-        if (h > 23 || m > 59 || s > 59) return null;
-
-        return h * 3600 + m * 60 + s;
-      }
-
-      function parseTimeRangeOrSingle(cellText) {
-        if (!cellText) return { start: null, end: null };
-        const str = String(cellText).trim();
-
-        // Check if cell contains a time range like "08:00 - 09:30" or "08.00 s/d 09.30"
-        const rangeParts = str.split(/\s*(?:-|–|—|to|s\/d|sd|~)\s*/i);
-        if (rangeParts.length === 2) {
-          const s = normalizeTimeToken(rangeParts[0]);
-          const e = normalizeTimeToken(rangeParts[1]);
-          if (s !== null && e !== null) {
-            return { start: s, end: e };
-          }
-        }
-
-        const single = normalizeTimeToken(str);
-        return { start: single, end: null };
-      }
-
-      function parseDurationToSeconds(cellText) {
-        if (!cellText) return null;
-        const str = String(cellText).trim().toLowerCase();
-        // Pure integer treated as minutes (e.g., "30" -> 30 mins)
-        if (/^\d{1,3}$/.test(str)) {
-          const mins = parseInt(str, 10);
-          if (mins > 0 && mins <= 600) return mins * 60;
-        }
-        // "30m", "30 menit", "1 jam 15 menit", "1h 30m"
-        let totalSec = 0;
-        const hrMatch = str.match(/(\d+(?:[.,]\d+)?)\s*(?:j|jam|h|hr|hrs|hour|hours)\b/);
-        const minMatch = str.match(/(\d+)\s*(?:m|mnt|menit|min|mins|minute|minutes)\b/);
-        if (hrMatch) totalSec += Math.round(parseFloat(hrMatch[1].replace(',', '.')) * 3600);
-        if (minMatch) totalSec += parseInt(minMatch[1], 10) * 60;
-        return totalSec > 0 ? totalSec : null;
-      }
-
-      function formatSecondsHHMM(sec) {
-        const normalized = ((Math.floor(sec) % 86400) + 86400) % 86400;
-        const h = String(Math.floor(normalized / 3600)).padStart(2, '0');
-        const m = String(Math.floor((normalized % 3600) / 60)).padStart(2, '0');
-        return `${h}:${m}`;
-      }
-
-      function formatSecondsHHMMSS(sec) {
-        const normalized = ((Math.floor(sec) % 86400) + 86400) % 86400;
-        const h = String(Math.floor(normalized / 3600)).padStart(2, '0');
-        const m = String(Math.floor((normalized % 3600) / 60)).padStart(2, '0');
-        const s = String(normalized % 60).padStart(2, '0');
-        return `${h}:${m}:${s}`;
-      }
-
-      function formatCountdown(remainingSec) {
-        const clamped = Math.max(0, Math.ceil(remainingSec));
-        const m = Math.floor(clamped / 60);
-        const s = clamped % 60;
-        if (m >= 60) {
-          const h = Math.floor(m / 60);
-          const remM = m % 60;
-          return `-${h}j ${String(remM).padStart(2, '0')}m`;
-        }
-        return `-${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-
-      // RFC-4180 Compliant Delimited Table Parser (handles multi-line quoted cells from Google Sheets)
-      function parseDelimitedGrid(rawText) {
-        const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-        if (!text) return [];
-
-        // Auto-detect delimiter from top non-empty lines (outside quotes)
-        const sample = text.slice(0, 2000);
-        let tabCount = 0;
-        let commaCount = 0;
-        let semiCount = 0;
-        let pipeCount = 0;
-        let inQ = false;
-        for (let i = 0; i < sample.length; i++) {
-          const c = sample[i];
-          if (c === '"') inQ = !inQ;
-          else if (!inQ) {
-            if (c === '\t') tabCount++;
-            else if (c === ',') commaCount++;
-            else if (c === ';') semiCount++;
-            else if (c === '|') pipeCount++;
-          }
-        }
-
-        let delimiter = '\t';
-        const maxDelim = Math.max(tabCount, commaCount, semiCount, pipeCount);
-        if (maxDelim === 0) delimiter = '\t';
-        else if (tabCount === maxDelim) delimiter = '\t';
-        else if (semiCount === maxDelim) delimiter = ';';
-        else if (pipeCount === maxDelim) delimiter = '|';
-        else delimiter = ',';
-
-        const rows = [];
-        let currentRow = [];
-        let currentCell = '';
+        const row = [];
+        let cur = '';
         let inQuotes = false;
-
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          const next = text[i + 1];
-
-          if (inQuotes) {
-            if (ch === '"' && next === '"') {
-              currentCell += '"';
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
               i++;
-            } else if (ch === '"') {
-              inQuotes = false;
             } else {
-              currentCell += ch;
+              inQuotes = !inQuotes;
             }
+          } else if (ch === delimiter && !inQuotes) {
+            row.push(cur.trim());
+            cur = '';
           } else {
-            if (ch === '"') {
-              inQuotes = true;
-            } else if (ch === delimiter) {
-              currentRow.push(currentCell.trim());
-              currentCell = '';
-            } else if (ch === '\n') {
-              currentRow.push(currentCell.trim());
-              if (currentRow.some((cell) => cell !== '')) {
-                rows.push(currentRow);
-              }
-              currentRow = [];
-              currentCell = '';
-            } else {
-              currentCell += ch;
-            }
+            cur += ch;
           }
         }
-
-        currentRow.push(currentCell.trim());
-        if (currentRow.some((cell) => cell !== '')) {
-          rows.push(currentRow);
-        }
-
-        return rows;
+        row.push(cur.trim());
+        rows.push(row);
       }
+      return rows;
+    }
 
-      function detectHeaderAndColumns(rows) {
-        if (!rows || !rows.length) return null;
-        const maxCols = rows.reduce((max, r) => Math.max(max, r.length), 0);
+    function normalizeTimeToken(raw) {
+  if (raw === undefined || raw === null) return null;
+  let str = String(raw).trim();
+  if (!str) return null;
 
-        // Find header row in top 12 rows using common Indonesian & English rundown keywords
-        let headerRowIdx = -1;
-        const headerKeywords = /(waktu|jam|mulai|start|time|selesai|end|durasi|duration|sesi|acara|kegiatan|agenda|aktivitas|session|activity|pic|talent|lokasi|stage|catatan|keterangan|jobdesk|crew|notes)/i;
+  // Format Google Visualization Date(YYYY,M,D,H,M,S)
+  const gvizDate = str.match(/^Date\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*(\d{1,2})\s*,\s*(\d{1,2})(?:\s*,\s*\d+)?\s*\)$/);
+  if (gvizDate) {
+    return `${String(parseInt(gvizDate[1], 10)).padStart(2, '0')}:${String(parseInt(gvizDate[2], 10)).padStart(2, '0')}`;
+  }
 
-        for (let r = 0; r < Math.min(12, rows.length); r++) {
-          const matches = rows[r].filter((cell) => headerKeywords.test(cell)).length;
-          // Ensure this row doesn't already look like a data row starting with a clock timestamp
-          const hasClock = rows[r].some((cell) => parseTimeRangeOrSingle(cell).start !== null);
-          if (matches >= 2 && !hasClock) {
-            headerRowIdx = r;
-            break;
-          }
-        }
+  // Format desimal hari (0.333333 -> 08:00)
+  if (/^0?\.\d+$/.test(str)) {
+    const val = parseFloat(str);
+    if (val >= 0 && val < 1) {
+      const totalMins = Math.round(val * 24 * 60);
+      return `${String(Math.floor(totalMins / 60) % 24).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`;
+    }
+  }
 
-        const headers = Array.from({ length: maxCols }, (_, colIdx) => {
-          if (headerRowIdx !== -1 && rows[headerRowIdx][colIdx]) {
-            return rows[headerRowIdx][colIdx];
-          }
-          return `Kolom ${colIdx + 1}`;
+  // Format 08:00, 08.00, 8:00:00, 8.30
+  str = str.replace(/\./g, ':');
+  const match = str.match(/(?:^|\s|[^\d:])(\d{1,2}):(\d{2})(?::\d{2})?(?:$|\s|[^\d:])/);
+  if (match) {
+    return `${String(Math.min(23, parseInt(match[1], 10))).padStart(2, '0')}:${String(Math.min(59, parseInt(match[2], 10))).padStart(2, '0')}`;
+  }
+  return null;
+}
+
+    function parseTimeRangeOrStart(cellVal) {
+      const str = String(cellVal || '').trim();
+      // Range inside single cell: "08:00 - 09:00" or "08.00 s/d 09.00"
+      const parts = str.split(/\s*(?:-|–|—|s\/d|sd|to)\s*/i);
+      if (parts.length >= 2) {
+        const s = normalizeTimeToken(parts[0]);
+        const e = normalizeTimeToken(parts[1]);
+        if (s && e) return { start: s, end: e };
+      }
+      const single = normalizeTimeToken(str);
+      return { start: single, end: null };
+    }
+
+    function parseDurationMinutes(cellVal) {
+      const str = String(cellVal || '').trim().toLowerCase();
+      if (!str) return null;
+      if (/^\d+$/.test(str)) return parseInt(str, 10);
+      const minMatch = str.match(/(\d+)\s*(m|menit|min)/);
+      if (minMatch) return parseInt(minMatch[1], 10);
+      const hrMatch = str.match(/(\d+(?:[.,]\d+)?)\s*(j|jam|h|hr)/);
+      if (hrMatch) return Math.round(parseFloat(hrMatch[1].replace(',', '.')) * 60);
+      return null;
+    }
+
+    function timeToSeconds(hhmm) {
+      const [h, m] = (hhmm || '00:00').split(':').map(Number);
+      return (h || 0) * 3600 + (m || 0) * 60;
+    }
+
+    function secondsToHHMM(sec) {
+      const wrapped = ((sec % 86400) + 86400) % 86400;
+      const h = Math.floor(wrapped / 3600);
+      const m = Math.floor((wrapped % 3600) / 60);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function detectHeaderAndMapping(matrix) {
+      if (!matrix.length) return { startIdx: 0, map: { start: 0, end: 1, title: 2, pic: 3, jobdesk: -1 } };
+
+      let headerRowIdx = -1;
+      const map = { start: 0, end: 1, title: 2, pic: 3, jobdesk: -1 };
+
+      for (let r = 0; r < Math.min(20, matrix.length); r++) {
+  const rowLower = matrix[r].map((c) => String(c || '').toLowerCase());
+  const hasTimeKeyword = rowLower.some((c) => /(waktu|jam|mulai|start|time|pukul|durasi)/.test(c));
+  const hasTitleKeyword = rowLower.some((c) => /(sesi|acara|kegiatan|agenda|rundown|session|item|aktivitas|materi|program)/.test(c));
+  if (hasTimeKeyword || hasTitleKeyword) {
+    headerRowIdx = r;
+    rowLower.forEach((col, idx) => {
+      if (/(mulai|start|waktu|jam|pukul)/.test(col) && !/(selesai|end|akhir|durasi)/.test(col)) map.start = idx;
+      else if (/(selesai|end|akhir|durasi|duration)/.test(col)) map.end = idx;
+      else if (/(sesi|acara|kegiatan|agenda|rundown|session|aktivitas|materi|program)/.test(col)) map.title = idx;
+      else if (/(pic|pj|stage|lokasi|tempat|talent|pengisi|keterangan|note)/.test(col)) map.pic = idx;
+      else if (/(jobdesk|tugas|crew|kru|checklist|task|sop)/.test(col)) map.jobdesk = idx;
+    });
+    break;
+  }
+}
+
+      // Heuristic if no explicit header row found
+      if (headerRowIdx === -1) {
+        const firstDataRow = matrix[0] || [];
+        const timeCols = [];
+        firstDataRow.forEach((cell, idx) => {
+          if (parseTimeRangeOrStart(cell).start) timeCols.push(idx);
         });
-
-        let startCol = -1;
-        let endCol = -1;
-        let titleCol = -1;
-        let noteCol = -1;
-        let jobdeskCol = -1;
-
-        // 1. Match by Header Keywords first
-        if (headerRowIdx !== -1) {
-          headers.forEach((h, idx) => {
-            const lower = h.toLowerCase();
-            if (startCol === -1 && /(mulai|start|waktu|jam|time|pukul)/.test(lower) && !/(selesai|end|akhir)/.test(lower)) {
-              startCol = idx;
-            } else if (endCol === -1 && /(selesai|end|akhir|until|sampai|durasi|duration)/.test(lower)) {
-              endCol = idx;
-            } else if (titleCol === -1 && /(sesi|acara|kegiatan|agenda|aktivitas|session|activity|segment|mata acara|judul|title)/.test(lower)) {
-              titleCol = idx;
-            } else if (jobdeskCol === -1 && /(jobdesk|job desc|tugas|crew|checklist|detail|teknis|cue)/.test(lower)) {
-              jobdeskCol = idx;
-            } else if (noteCol === -1 && /(pic|penanggung|talent|pengisi|lokasi|stage|panggung|catatan|keterangan|notes|remarks)/.test(lower)) {
-              noteCol = idx;
-            }
-          });
+        if (timeCols.length >= 2) {
+          map.start = timeCols[0];
+          map.end = timeCols[1];
+          map.title = timeCols[1] + 1;
+          map.pic = timeCols[1] + 2;
+        } else if (timeCols.length === 1) {
+          map.start = timeCols[0];
+          map.end = -1;
+          map.title = timeCols[0] + 1;
+          map.pic = timeCols[0] + 2;
         }
-
-        // 2. Fallback heuristic by scanning actual data rows
-        const dataStart = headerRowIdx + 1;
-        const sampleRows = rows.slice(dataStart, dataStart + 15);
-
-        if (startCol === -1) {
-          for (let c = 0; c < maxCols; c++) {
-            const timeHits = sampleRows.filter((r) => parseTimeRangeOrSingle(r[c]).start !== null).length;
-            if (timeHits >= 1) {
-              startCol = c;
-              break;
-            }
-          }
-        }
-
-        if (endCol === -1) {
-          for (let c = 0; c < maxCols; c++) {
-            if (c === startCol) continue;
-            const timeOrDurHits = sampleRows.filter(
-              (r) => parseTimeRangeOrSingle(r[c]).start !== null || parseDurationToSeconds(r[c]) !== null
-            ).length;
-            if (timeOrDurHits >= 1) {
-              endCol = c;
-              break;
-            }
-          }
-        }
-
-        if (titleCol === -1) {
-          // Pick text column with longest average string length that isn't time/duration
-          let bestCol = -1;
-          let bestAvgLen = 0;
-          for (let c = 0; c < maxCols; c++) {
-            if (c === startCol || c === endCol) continue;
-            const texts = sampleRows.map((r) => r[c] || '').filter(Boolean);
-            if (!texts.length) continue;
-            const avgLen = texts.reduce((sum, t) => sum + t.length, 0) / texts.length;
-            if (avgLen > bestAvgLen) {
-              bestAvgLen = avgLen;
-              bestCol = c;
-            }
-          }
-          titleCol = bestCol !== -1 ? bestCol : Math.min(maxCols - 1, (endCol !== -1 ? endCol : startCol) + 1);
-        }
-
-        if (noteCol === -1) {
-          for (let c = 0; c < maxCols; c++) {
-            if (c !== startCol && c !== endCol && c !== titleCol && c !== jobdeskCol) {
-              noteCol = c;
-              break;
-            }
-          }
-        }
-
-        return {
-          rows,
-          headerRowIdx,
-          headers,
-          mapping: { startCol, endCol, titleCol, noteCol, jobdeskCol }
-        };
       }
 
-      function populateMappingDropdowns(detection) {
-        const { headers, mapping } = detection;
-        const selects = [
-          { el: mapStartCol, val: mapping.startCol, allowNone: false },
-          { el: mapEndCol, val: mapping.endCol, allowNone: true },
-          { el: mapTitleCol, val: mapping.titleCol, allowNone: false },
-          { el: mapNoteCol, val: mapping.noteCol, allowNone: true },
-          { el: mapJobdeskCol, val: mapping.jobdeskCol, allowNone: true }
-        ];
+      return { startIdx: headerRowIdx + 1, map };
+    }
 
-        selects.forEach(({ el, val, allowNone }) => {
-          el.innerHTML = '';
-          if (allowNone) {
-            const noneOpt = document.createElement('option');
-            noneOpt.value = '-1';
-            noneOpt.textContent = '— Tidak Ada / Otomatis —';
-            el.appendChild(noneOpt);
+    function buildSessionsFromMatrix(matrix, startIdx, map) {
+      const existingByTitle = new Map(state.sessions.map((s) => [`${s.start}_${s.title.toLowerCase()}`, s]));
+      const parsed = [];
+
+      for (let r = startIdx; r < matrix.length; r++) {
+        const row = matrix[r];
+        if (!row || row.every((c) => !c.trim())) continue;
+
+        const rawStartCell = row[map.start] || '';
+        const { start, end: inlineEnd } = parseTimeRangeOrStart(rawStartCell);
+        if (!start) continue;
+
+        const title = (map.title >= 0 && row[map.title]) ? row[map.title].trim() : '';
+        if (!title) continue;
+
+        let end = inlineEnd;
+        if (!end && map.end >= 0 && row[map.end]) {
+          const explicitEnd = normalizeTimeToken(row[map.end]);
+          if (explicitEnd) {
+            end = explicitEnd;
+          } else {
+            const durMins = parseDurationMinutes(row[map.end]);
+            if (durMins) {
+              end = secondsToHHMM(timeToSeconds(start) + durMins * 60);
+            }
           }
-          headers.forEach((h, idx) => {
-            const opt = document.createElement('option');
-            opt.value = String(idx);
-            opt.textContent = `${String.fromCharCode(65 + idx)}: ${h}`;
-            el.appendChild(opt);
-          });
-          el.value = String(val);
+        }
+
+        const pic = (map.pic >= 0 && row[map.pic]) ? row[map.pic].trim() : '';
+        const sheetJobdesk = (map.jobdesk >= 0 && row[map.jobdesk]) ? row[map.jobdesk].trim() : '';
+
+        const prev = existingByTitle.get(`${start}_${title.toLowerCase()}`);
+        parsed.push({
+          id: prev ? prev.id : `ses_${Date.now()}_${r}`,
+          start,
+          end: end || '',
+          title,
+          pic,
+          jobdeskMd: sheetJobdesk || (prev ? prev.jobdeskMd : ''),
+          checkedTasks: prev ? prev.checkedTasks : {},
         });
-
-        columnMappingPanel.classList.remove('hidden');
       }
 
-      function buildCuesFromGrid(detection, customMapping = null) {
-        const { rows, headerRowIdx } = detection;
-        const m = customMapping || detection.mapping;
-        const parsedCues = [];
-        let rollingTimeSec = 8 * 3600; // Default 08:00 if sheet only provides durations
-
-        for (let r = headerRowIdx + 1; r < rows.length; r++) {
-          const row = rows[r];
-          const titleRaw = m.titleCol >= 0 ? (row[m.titleCol] || '').trim() : '';
-          const startCell = m.startCol >= 0 ? (row[m.startCol] || '').trim() : '';
-          const endCell = m.endCol >= 0 ? (row[m.endCol] || '').trim() : '';
-          const noteRaw = m.noteCol >= 0 ? (row[m.noteCol] || '').trim() : '';
-          const jobdeskRaw = m.jobdeskCol >= 0 ? (row[m.jobdeskCol] || '').trim() : '';
-
-          if (!titleRaw && !startCell) continue;
-
-          const parsedStartRange = parseTimeRangeOrSingle(startCell);
-          let startSec = parsedStartRange.start;
-          let endSec = parsedStartRange.end;
-
-          // If start cell was a duration rather than clock time
-          if (startSec === null) {
-            const startDur = parseDurationToSeconds(startCell);
-            if (startDur !== null && titleRaw) {
-              startSec = rollingTimeSec;
-              endSec = startSec + startDur;
-            }
-          }
-
-          if (startSec === null) continue; // Skip non-schedule section banners
-
-          if (endSec === null && endCell) {
-            const parsedEnd = parseTimeRangeOrSingle(endCell);
-            if (parsedEnd.start !== null) {
-              endSec = parsedEnd.end !== null ? parsedEnd.end : parsedEnd.start;
-            } else {
-              const durSec = parseDurationToSeconds(endCell);
-              if (durSec !== null) {
-                endSec = startSec + durSec;
-              }
-            }
-          }
-
-          // Format imported jobdesk column into Markdown bullets if multiline
-          let jobdeskMarkdown = '';
-          if (jobdeskRaw) {
-            const lines = jobdeskRaw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-            jobdeskMarkdown = lines
-              .map((line) => (/^([-*#>]|\d+\.)\s/.test(line) ? line : `- [ ] ${line}`))
-              .join('\n');
-          }
-
-          parsedCues.push({
-            startSec,
-            endSec,
-            title: titleRaw || 'Sesi Tanpa Judul',
-            note: noteRaw.replace(/\n+/g, ' • '),
-            jobdeskMarkdown
-          });
-
-          rollingTimeSec = endSec !== null ? endSec : startSec + 1800;
-        }
-
-        // Fill any missing end times sequentially
-        for (let i = 0; i < parsedCues.length; i++) {
-          if (parsedCues[i].endSec === null) {
-            parsedCues[i].endSec =
-              i < parsedCues.length - 1 ? parsedCues[i + 1].startSec : parsedCues[i].startSec + 1800;
-          }
-          if (parsedCues[i].endSec <= parsedCues[i].startSec) {
-            parsedCues[i].endSec += 86400;
+      // Fill missing end times from next session's start time
+      for (let i = 0; i < parsed.length; i++) {
+        if (!parsed[i].end) {
+          if (i + 1 < parsed.length) {
+            parsed[i].end = parsed[i + 1].start;
+          } else {
+            parsed[i].end = secondsToHHMM(timeToSeconds(parsed[i].start) + 30 * 60);
           }
         }
-
-        return parsedCues;
       }
 
-      /* =====================================================================
-         4. LIGHTWEIGHT SECURE MARKDOWN RENDERER (WITH INTERACTIVE CHECKBOXES)
-         ===================================================================== */
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      return parsed;
+    }
+
+    function fetchSheetViaGvizJsonp(sheetId, gid) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const script = document.createElement('script');
+    const gidParam = gid ? `&gid=${encodeURIComponent(gid)}` : '';
+    const src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json;responseHandler:${cbName}${gidParam}`;
+
+    const cleanup = () => {
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('Timeout GViz JSONP'));
+    }, 8000);
+
+    window[cbName] = (resp) => {
+      clearTimeout(timer);
+      cleanup();
+      if (!resp || !resp.table || !Array.isArray(resp.table.rows)) {
+        reject(new Error('Struktur GViz tidak valid'));
+        return;
       }
+      const cols = (resp.table.cols || []).map((c) => (c && c.label ? c.label.trim() : ''));
+      const rows = resp.table.rows.map((r) =>
+        (r.c || []).map((cell) => {
+          if (!cell) return '';
+          if (typeof cell.v === 'string' && cell.v.startsWith('Date(')) return cell.v;
+          return cell.f !== undefined && cell.f !== null ? String(cell.f) : (cell.v !== undefined && cell.v !== null ? String(cell.v) : '');
+        })
+      );
+      resolve(cols.some(Boolean) ? [cols, ...rows] : rows);
+    };
 
-      function formatInlineMarkdown(escapedLine) {
-        return escapedLine
-          .replace(/`([^`]+)`/g, '<code>$1</code>')
-          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-cream">$1</strong>')
-          .replace(/\*([^*]+)\*/g, '<em class="italic text-cream/90">$1</em>');
+    script.src = src;
+    script.onerror = () => {
+      clearTimeout(timer);
+      cleanup();
+      reject(new Error('Gagal memuat script GViz'));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+async function importFromGoogleSheet(silent = false) {
+  const urlInput = document.getElementById('sheetUrlInput').value.trim() || state.sheetUrl;
+  const gidInput = document.getElementById('sheetGidInput').value.trim() || state.sheetGid;
+
+  if (!urlInput) {
+    if (!silent) showSheetFeedback('Masukkan URL Google Sheets terlebih dahulu.', true);
+    return;
+  }
+
+  const info = extractSheetInfo(urlInput);
+  const effectiveGid = gidInput || info.gid || '';
+  state.sheetUrl = urlInput;
+  state.sheetGid = effectiveGid;
+
+  const btn = document.getElementById('fetchSheetBtn');
+  if (btn) btn.textContent = 'Menarik Data...';
+
+  let matrix = null;
+  if (info.sheetId) {
+    try {
+      matrix = await fetchSheetViaGvizJsonp(info.sheetId, effectiveGid);
+    } catch (e) {
+      // Fallback ke CSV jika JSONP gagal
+      const gidQuery = effectiveGid ? `&gid=${effectiveGid}` : '';
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${info.sheetId}/gviz/tq?tqx=out:csv${gidQuery}`;
+      try {
+        const res = await fetch(csvUrl, { cache: 'no-store' });
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && !txt.trim().startsWith('<!DOCTYPE html')) {
+            matrix = parseDelimitedText(txt);
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  if (btn) btn.textContent = 'Tarik & Sinkronkan Sheet';
+
+  if (!matrix || !matrix.length) {
+    if (!silent) {
+      showSheetFeedback('Gagal membaca sheet. Pastikan akses "Anyone with the link (Viewer)" aktif & tab tidak kosong.', true);
+    }
+    return;
+  }
+
+  state.rawMatrix = matrix;
+  const { startIdx, map } = detectHeaderAndMapping(matrix);
+  state.colMap = map;
+
+  // Scan dari baris 0 jika startIdx tidak menangkap baris data
+  let newSessions = buildSessionsFromMatrix(matrix, startIdx, map);
+  if (!newSessions.length && startIdx > 0) {
+    newSessions = buildSessionsFromMatrix(matrix, 0, map);
+  }
+
+  if (!newSessions.length) {
+    if (!silent) {
+      populateColumnMapper(matrix, map);
+      showSheetFeedback('Sheet terbaca, tetapi kolom waktu/sesi belum cocok. Gunakan Pemetaan Kolom di bawah.', true);
+    }
+    return;
+  }
+
+  state.sessions = newSessions;
+  saveToDatabase();
+  populateColumnMapper(matrix, map);
+  renderAll();
+
+  const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('syncStatusSub').textContent = `Tersinkronisasi • ${newSessions.length} sesi (${nowStr})`;
+
+  if (!silent) {
+    showSheetFeedback(`Berhasil memuat ${newSessions.length} sesi dari Google Sheets.`, false);
+    showToast(`Sinkronisasi sukses (${newSessions.length} sesi)`);
+  }
+}
+
+    function importFromPastedText() {
+      const raw = document.getElementById('pasteRawInput').value;
+      const matrix = parseDelimitedText(raw);
+      if (!matrix.length) {
+        showToast('Teks tabel kosong');
+        return;
       }
+      state.rawMatrix = matrix;
+      const { startIdx, map } = detectHeaderAndMapping(matrix);
+      state.colMap = map;
+      const newSessions = buildSessionsFromMatrix(matrix, startIdx, map);
+      if (!newSessions.length) {
+        showToast('Format waktu/sesi tidak terdeteksi');
+        return;
+      }
+      state.sessions = newSessions;
+      saveToDatabase();
+      renderAll();
+      closeDrawer();
+      showToast(`${newSessions.length} sesi dimuat`);
+    }
 
-      function renderMarkdownToHtml(mdText, cueIdx = -1) {
-        if (!mdText || !mdText.trim()) return '';
-        const lines = mdText.replace(/\r\n/g, '\n').split('\n');
-        let html = '';
-        let inUl = false;
-        let inOl = false;
-        let taskLineCounter = 0;
+    function populateColumnMapper(matrix, map) {
+      const box = document.getElementById('columnMapperBox');
+      if (!matrix.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('detectedRowsBadge').textContent = `${matrix.length} baris`;
 
-        const closeLists = () => {
+      const headers = matrix[0] || [];
+      const selects = ['mapStartCol', 'mapEndCol', 'mapTitleCol', 'mapPicCol', 'mapJobdeskCol'];
+      selects.forEach((selId) => {
+        const el = document.getElementById(selId);
+        el.innerHTML = `<option value="-1">-- Tidak Dipakai --</option>`;
+        headers.forEach((h, idx) => {
+          const label = h ? `Kolom ${idx + 1}: ${h.slice(0, 24)}` : `Kolom ${idx + 1}`;
+          el.innerHTML += `<option value="${idx}">${escapeHtml(label)}</option>`;
+        });
+      });
+
+      document.getElementById('mapStartCol').value = map.start;
+      document.getElementById('mapEndCol').value = map.end;
+      document.getElementById('mapTitleCol').value = map.title;
+      document.getElementById('mapPicCol').value = map.pic;
+      document.getElementById('mapJobdeskCol').value = map.jobdesk;
+    }
+
+    function applyColumnMapping() {
+      if (!state.rawMatrix.length) return;
+      state.colMap = {
+        start: Number(document.getElementById('mapStartCol').value),
+        end: Number(document.getElementById('mapEndCol').value),
+        title: Number(document.getElementById('mapTitleCol').value),
+        pic: Number(document.getElementById('mapPicCol').value),
+        jobdesk: Number(document.getElementById('mapJobdeskCol').value),
+      };
+      const { startIdx } = detectHeaderAndMapping(state.rawMatrix);
+      const updated = buildSessionsFromMatrix(state.rawMatrix, startIdx, state.colMap);
+      if (updated.length) {
+        state.sessions = updated;
+        saveToDatabase();
+        renderAll();
+        showToast('Pemetaan kolom diterapkan');
+      }
+    }
+
+    function showSheetFeedback(msg, isError) {
+      const el = document.getElementById('sheetFeedback');
+      el.classList.remove('hidden', 'border-red-500/40', 'text-red-400', 'bg-red-500/10', 'border-limepulse/40', 'text-limepulse', 'bg-limepulse/10');
+      if (isError) {
+        el.classList.add('border-red-500/40', 'text-red-400', 'bg-red-500/10');
+      } else {
+        el.classList.add('border-limepulse/40', 'text-limepulse', 'bg-limepulse/10');
+      }
+      el.textContent = msg;
+    }
+
+    // ---------------------------------------------------------
+    // 4. MARKDOWN PARSER & INTERACTIVE CREW CHECKLIST
+    // ---------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdown(mdText, sessionId = null, checkedMap = {}, interactive = true) {
+      if (!mdText || !mdText.trim()) return '';
+      const lines = mdText.replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      let inUl = false;
+      let taskIdx = 0;
+
+      const formatInline = (txt) =>
+        escapeHtml(txt)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>')
+          .replace(/`(.+?)`/g, '<code>$1</code>');
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
           if (inUl) {
             html += '</ul>';
             inUl = false;
           }
-          if (inOl) {
-            html += '</ol>';
-            inOl = false;
-          }
-        };
+          continue;
+        }
 
-        lines.forEach((rawLine, lineIndex) => {
-          const line = rawLine.trim();
-          if (!line) {
-            closeLists();
-            return;
+        // Interactive Task Checkbox: - [ ] or - [x]
+        const taskMatch = line.match(/^[-*]\s+\[([ xX])\]\s+(.+)$/);
+        if (taskMatch) {
+          if (inUl) {
+            html += '</ul>';
+            inUl = false;
           }
+          const currentTaskIdx = taskIdx++;
+          const isChecked = checkedMap[currentTaskIdx] !== undefined
+            ? Boolean(checkedMap[currentTaskIdx])
+            : taskMatch[1].toLowerCase() === 'x';
 
-          // Interactive Task Checkbox: - [ ] or - [x]
-          const taskMatch = line.match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
-          if (taskMatch) {
-            closeLists();
-            const isChecked = taskMatch[1].toLowerCase() === 'x';
-            const content = formatInlineMarkdown(escapeHtml(taskMatch[2]));
-            const currentTaskIdx = taskLineCounter++;
-            html += `
-              <label class="flex items-start gap-2.5 my-1.5 cursor-pointer select-none group/chk">
-                <input
-                  type="checkbox"
-                  data-cue-idx="${cueIdx}"
-                  data-line-idx="${lineIndex}"
-                  data-task-idx="${currentTaskIdx}"
-                  class="jobdesk-checkbox mt-0.5 h-3.5 w-3.5 rounded border-taupe bg-obsidian-bg accent-[#76FF03] cursor-pointer"
-                  ${isChecked ? 'checked' : ''}
-                />
-                <span class="${isChecked ? 'line-through text-cream-muted/60' : 'text-cream/95'} leading-snug transition">
-                  ${content}
-                </span>
-              </label>
-            `;
-            return;
-          }
+          const disabledAttr = interactive ? '' : 'disabled';
+          const clickAttr = interactive && sessionId
+            ? `onchange="toggleSessionTask('${sessionId}', ${currentTaskIdx})"`
+            : '';
 
-          // Headings
-          if (line.startsWith('### ')) {
-            closeLists();
-            html += `<h3>${formatInlineMarkdown(escapeHtml(line.slice(4)))}</h3>`;
-            return;
-          }
-          if (line.startsWith('## ')) {
-            closeLists();
-            html += `<h2>${formatInlineMarkdown(escapeHtml(line.slice(3)))}</h2>`;
-            return;
-          }
-          if (line.startsWith('# ')) {
-            closeLists();
-            html += `<h1>${formatInlineMarkdown(escapeHtml(line.slice(2)))}</h1>`;
-            return;
-          }
+          html += `
+            <label class="flex items-start gap-2.5 py-1 px-2 rounded-lg hover:bg-white/[0.03] cursor-pointer select-none">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} ${disabledAttr} ${clickAttr}
+                class="mt-0.5 accent-[#76FF03] w-3.5 h-3.5 rounded cursor-pointer shrink-0" />
+              <span class="${isChecked ? 'line-through text-sand/40' : 'text-sand/90'} text-xs leading-relaxed">
+                ${formatInline(taskMatch[2])}
+              </span>
+            </label>
+          `;
+          continue;
+        }
 
-          // Blockquote
-          if (line.startsWith('> ')) {
-            closeLists();
-            html += `<blockquote>${formatInlineMarkdown(escapeHtml(line.slice(2)))}</blockquote>`;
-            return;
-          }
-
-          // Unordered Bullet List
-          const ulMatch = line.match(/^[-*]\s+(.*)$/);
-          if (ulMatch) {
-            if (inOl) {
-              html += '</ol>';
-              inOl = false;
-            }
-            if (!inUl) {
-              html += '<ul>';
-              inUl = true;
-            }
-            html += `<li>${formatInlineMarkdown(escapeHtml(ulMatch[1]))}</li>`;
-            return;
-          }
-
-          // Ordered Numbered List
-          const olMatch = line.match(/^\d+\.\s+(.*)$/);
-          if (olMatch) {
-            if (inUl) {
-              html += '</ul>';
-              inUl = false;
-            }
-            if (!inOl) {
-              html += '<ol>';
-              inOl = true;
-            }
-            html += `<li>${formatInlineMarkdown(escapeHtml(olMatch[1]))}</li>`;
-            return;
-          }
-
-          // Standard Paragraph
-          closeLists();
-          html += `<p>${formatInlineMarkdown(escapeHtml(line))}</p>`;
-        });
-
-        closeLists();
-        return html;
-      }
-
-      function toggleJobdeskCheckbox(cueIdx, lineIdx, checked) {
-        const cue = cues[cueIdx];
-        if (!cue || !cue.jobdeskMarkdown) return;
-        const lines = cue.jobdeskMarkdown.replace(/\r\n/g, '\n').split('\n');
-        if (lines[lineIdx] !== undefined) {
-          lines[lineIdx] = lines[lineIdx].replace(
-            /^(\s*[-*]\s+\[)[ xX](\]\s+.*)$/,
-            `$1${checked ? 'x' : ' '}$2`
-          );
-          cue.jobdeskMarkdown = lines.join('\n');
-          renderCueElements();
-          persistCurrentRundown(null, true);
+        if (line.startsWith('### ')) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<h3>${formatInline(line.slice(4))}</h3>`;
+        } else if (line.startsWith('## ')) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<h2>${formatInline(line.slice(3))}</h2>`;
+        } else if (line.startsWith('> ')) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<blockquote>${formatInline(line.slice(2))}</blockquote>`;
+        } else if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${formatInline(line.slice(2))}</li>`;
+        } else {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<p>${formatInline(line)}</p>`;
         }
       }
 
-      /* =====================================================================
-         5. RENDER LYRIC-STYLE CUES & REAL-TIME SYNC ENGINE
-         ===================================================================== */
-      function renderCueElements() {
-        if (!cues || cues.length === 0) {
-          emptyStateContainer.classList.remove('hidden');
-          cueListEl.classList.add('hidden');
-          cueListEl.innerHTML = '';
-          return;
+      if (inUl) html += '</ul>';
+      return html;
+    }
+
+    function toggleSessionTask(sessionId, taskIdx) {
+      const ses = state.sessions.find((s) => s.id === sessionId);
+      if (!ses) return;
+      if (!ses.checkedTasks) ses.checkedTasks = {};
+      ses.checkedTasks[taskIdx] = !ses.checkedTasks[taskIdx];
+      saveToDatabase();
+      renderRundownList(true);
+    }
+
+    function toggleJobdeskDrawer(sessionId) {
+      state.expandedJobdesks[sessionId] = !state.expandedJobdesks[sessionId];
+      renderRundownList(true);
+    }
+
+    // ---------------------------------------------------------
+    // 5. REAL-TIME TELEPROMPTER ENGINE & RENDERER
+    // ---------------------------------------------------------
+    function getEffectiveSeconds() {
+      let baseSec;
+      if (state.isSimulated) {
+        baseSec = state.simSeconds;
+      } else {
+        const now = new Date();
+        baseSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      }
+      return ((baseSec + state.offsetMinutes * 60) % 86400 + 86400) % 86400;
+    }
+
+    function formatClock(totalSec) {
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = Math.floor(totalSec % 60);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function isAudienceView() {
+      return state.viewMode === 'audience' || state.previewingAudience;
+    }
+
+    function applyViewModeChrome() {
+      const audience = isAudienceView();
+      const crewLocked = state.viewMode === 'crew' && state.isLocked;
+
+      const badge = document.getElementById('viewModeBadge');
+      const stageControls = document.getElementById('stageControlGroup');
+      const audienceQuick = document.getElementById('audienceQuickGroup');
+      const configTrigger = document.getElementById('configTriggerGroup');
+      const exitPreviewBtn = document.getElementById('exitPreviewBtn');
+      const emptyActions = document.getElementById('emptyStateActions');
+
+      badge.classList.add('hidden');
+      stageControls.classList.remove('hidden');
+      audienceQuick.classList.remove('hidden');
+      configTrigger.classList.remove('hidden');
+      exitPreviewBtn.classList.add('hidden');
+      emptyActions.classList.remove('hidden');
+
+      if (audience) {
+        badge.textContent = 'AUDIENCE LIVE';
+        badge.classList.remove('hidden');
+        stageControls.classList.add('hidden');
+        audienceQuick.classList.add('hidden');
+        configTrigger.classList.add('hidden');
+        emptyActions.classList.add('hidden');
+
+        if (state.previewingAudience) {
+          exitPreviewBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('floatingDock').classList.add('hidden');
         }
+      } else if (crewLocked) {
+        badge.textContent = 'CREW MONITOR';
+        badge.classList.remove('hidden');
+        configTrigger.classList.add('hidden');
+        audienceQuick.classList.add('hidden');
+        emptyActions.classList.add('hidden');
+      }
+    }
 
-        emptyStateContainer.classList.add('hidden');
-        cueListEl.classList.remove('hidden');
-        cueListEl.innerHTML = '';
+    function renderRundownList(preserveScroll = false) {
+      const emptyEl = document.getElementById('emptyState');
+      const listEl = document.getElementById('rundownList');
+      const audience = isAudienceView();
+      const canEdit = !audience && !state.isLocked;
 
-        cues.forEach((cue, idx) => {
-          const item = document.createElement('article');
-          item.id = `cue-item-${idx}`;
-          item.dataset.index = String(idx);
-          item.className =
-            'lyric-line lyric-future group relative rounded-2xl border border-transparent px-4 py-3.5 sm:px-6 sm:py-5';
+      if (!state.sessions.length) {
+        emptyEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        return;
+      }
 
-          const hasJobdesk = Boolean(cue.jobdeskMarkdown && cue.jobdeskMarkdown.trim());
-          const isExpanded = expandedJobdeskIndices.has(idx);
-          const renderedJobdeskHtml = hasJobdesk ? renderMarkdownToHtml(cue.jobdeskMarkdown, idx) : '';
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
 
-          item.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2.5">
-                <span class="cue-star hidden text-limepulse spin-ornament" aria-hidden="true">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z" />
-                  </svg>
-                </span>
-                <span class="cue-time font-mono text-xs sm:text-sm font-bold tracking-wider text-cream-muted">
-                  ${formatSecondsHHMM(cue.startSec)} — ${formatSecondsHHMM(cue.endSec)}
-                </span>
-                <span class="cue-badge hidden rounded-full bg-limepulse px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-obsidian-bg">
-                  ON STAGE
-                </span>
-              </div>
+      const nowSec = getEffectiveSeconds();
+      let activeSessionId = null;
 
-              <div class="flex items-center gap-2">
-                <span class="cue-countdown hidden font-mono text-sm sm:text-base font-bold text-limepulse tabular-nums">
-                  -00:00
-                </span>
+      const html = state.sessions
+        .map((ses) => {
+          const startSec = timeToSeconds(ses.start);
+          let endSec = timeToSeconds(ses.end);
+          if (endSec <= startSec) endSec += 86400;
+          const adjNow = nowSec < startSec && endSec > 86400 ? nowSec + 86400 : nowSec;
 
-                <!-- Toggle Jobdesk Visibility on Inactive Cues -->
+          let status = 'upcoming';
+          if (adjNow >= endSec) status = 'past';
+          else if (adjNow >= startSec && adjNow < endSec) {
+            status = 'active';
+            activeSessionId = ses.id;
+          }
+
+          const durationSec = Math.max(60, endSec - startSec);
+          const elapsedSec = Math.max(0, Math.min(durationSec, adjNow - startSec));
+          const remainingSec = Math.max(0, endSec - adjNow);
+          const progressPct = status === 'active' ? Math.min(100, (elapsedSec / durationSec) * 100) : status === 'past' ? 100 : 0;
+
+          const hasJobdesk = Boolean(ses.jobdeskMd && ses.jobdeskMd.trim());
+          const isExpanded = status === 'active' || Boolean(state.expandedJobdesks[ses.id]);
+
+          const statusClass =
+            status === 'active'
+              ? 'session-active border-limepulse/55 bg-white/[0.03] shadow-[0_0_50px_-15px_rgba(118,255,3,0.22)]'
+              : status === 'past'
+              ? 'session-past border-earth/20 bg-transparent'
+              : 'session-upcoming border-earth/30 bg-white/[0.015]';
+
+          const statusPill =
+            status === 'active'
+              ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-limepulse text-obsidian font-mono text-[10px] font-bold tracking-wider uppercase">
+                  <span class="w-1.5 h-1.5 rounded-full bg-obsidian"></span> BERLANGSUNG
+                </span>`
+              : status === 'past'
+              ? `<span class="font-mono text-[10px] uppercase tracking-widest text-earth">SELESAI</span>`
+              : `<span class="font-mono text-[10px] uppercase tracking-widest text-sand/50">BERIKUTNYA</span>`;
+
+          const remainingBadge =
+            status === 'active'
+              ? `<span class="font-mono text-xs text-limepulse font-semibold">Sisa ${Math.ceil(remainingSec / 60)}m</span>`
+              : '';
+
+          // PIC & Jobdesk are strictly hidden in Audience View
+          const picBlock =
+            !audience && ses.pic
+              ? `<span class="text-xs font-mono text-earth border border-earth/35 px-2.5 py-0.5 rounded-full">${escapeHtml(ses.pic)}</span>`
+              : '';
+
+          const jobdeskActionBtns = !audience
+            ? `<div class="flex items-center gap-2">
                 ${
-                  hasJobdesk
-                    ? `<button type="button" class="toggle-jobdesk-btn inline-flex items-center gap-1 rounded-full border border-taupe/40 bg-obsidian-elevated/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cream-muted hover:border-limepulse/60 hover:text-limepulse transition" title="Lihat / Sembunyikan Jobdesk Crew">
-                        <span>Jobdesk</span>
-                       </button>`
+                  hasJobdesk && status !== 'active'
+                    ? `<button onclick="toggleJobdeskDrawer('${ses.id}')" class="text-[11px] font-mono text-sand/65 hover:text-limepulse transition cursor-pointer">
+                        ${isExpanded ? 'Sembunyikan Jobdesk' : 'Lihat Jobdesk'}
+                      </button>`
                     : ''
                 }
+                ${
+                  canEdit
+                    ? `<button onclick="openSessionModal('${ses.id}')" class="text-[11px] font-mono text-earth hover:text-limepulse transition cursor-pointer">
+                        ${hasJobdesk ? 'Edit / Jobdesk' : '+ Jobdesk'}
+                      </button>`
+                    : ''
+                }
+              </div>`
+            : '';
 
-                <!-- Edit Markdown Jobdesk & Session Button -->
-                <button type="button" class="edit-jobdesk-btn inline-flex items-center gap-1 rounded-full border border-obsidian-border bg-obsidian-elevated/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cream-muted opacity-80 group-hover:opacity-100 hover:border-limepulse hover:text-limepulse transition" title="Edit Sesi & Markdown Jobdesk Crew">
-                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                  </svg>
-                  <span>${hasJobdesk ? 'Edit' : '+ Jobdesk'}</span>
-                </button>
+          const jobdeskPanel =
+            !audience && hasJobdesk && isExpanded
+              ? `<div class="mt-4 pt-3.5 border-t border-earth/25">
+                  <div class="text-[10px] font-mono uppercase tracking-[0.18em] text-limepulse/90 mb-2">
+                    Crew Jobdesk & Checklist
+                  </div>
+                  <div class="md-render text-xs text-sand/85 space-y-1">
+                    ${renderMarkdown(ses.jobdeskMd, ses.id, ses.checkedTasks || {}, true)}
+                  </div>
+                </div>`
+              : '';
+
+          const progressBar =
+            status === 'active'
+              ? `<div class="mt-4 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full bg-limepulse transition-all duration-700" style="width: ${progressPct.toFixed(1)}%"></div>
+                </div>`
+              : '';
+
+          return `
+            <article id="session-${ses.id}" class="session-row rounded-2xl border p-5 sm:p-6 ${statusClass}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-3">
+                  <span class="font-mono text-sm sm:text-base font-bold ${status === 'active' ? 'text-limepulse' : 'text-sand/80'}">
+                    ${escapeHtml(ses.start)} — ${escapeHtml(ses.end)}
+                  </span>
+                  ${statusPill}
+                </div>
+                <div class="flex items-center gap-3">
+                  ${remainingBadge}
+                  ${picBlock}
+                  ${jobdeskActionBtns}
+                </div>
               </div>
-            </div>
 
-            <h2 class="cue-title cue-title-idle cursor-pointer text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-cream leading-snug">
-              ${escapeHtml(cue.title)}
-            </h2>
+              <h3 class="${
+                status === 'active'
+                  ? 'text-2xl sm:text-4xl font-extrabold tracking-tight text-sand leading-tight'
+                  : 'text-lg sm:text-xl font-semibold text-sand/85 leading-snug'
+              }">
+                ${escapeHtml(ses.title)}
+              </h3>
 
-            ${
-              cue.note
-                ? `<p class="cue-note mt-1.5 text-xs sm:text-sm font-medium text-cream-muted leading-relaxed">${escapeHtml(cue.note)}</p>`
-                : ''
-            }
-
-            <!-- CREW JOBDESK MARKDOWN PANEL (Always visible on Active Cue, toggleable on others) -->
-            ${
-              hasJobdesk
-                ? `<div class="cue-jobdesk-box ${isExpanded ? '' : 'hidden'} mt-3.5 rounded-xl border border-taupe/35 bg-obsidian-bg/85 px-4 py-3 text-xs sm:text-sm text-cream/90">
-                    <div class="mb-1.5 flex items-center justify-between border-b border-obsidian-border/80 pb-1">
-                      <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-limepulse">Crew Jobdesk</span>
-                      <span class="font-mono text-[10px] text-cream-muted">Markdown</span>
-                    </div>
-                    <div class="md-jobdesk">${renderedJobdeskHtml}</div>
-                   </div>`
-                : ''
-            }
-
-            <div class="cue-progress-wrap hidden mt-4 h-1 w-full overflow-hidden rounded-full bg-obsidian-border">
-              <div class="cue-progress-bar h-full rounded-full bg-gradient-to-r from-taupe via-limepulse-deep to-limepulse transition-all duration-300" style="width: 0%"></div>
-            </div>
+              ${progressBar}
+              ${jobdeskPanel}
+            </article>
           `;
+        })
+        .join('');
 
-          // Jump to session in simulation mode when clicking session title
-          item.querySelector('.cue-title').addEventListener('click', () => {
-            if (!isSimMode) {
-              setSimulationMode(true);
-            }
-            simSecondsOfDay = cue.startSec + 1;
-            simTimelineSlider.value = String(Math.floor(simSecondsOfDay / 60));
-            lastActiveIndex = -2;
-            showToast(`Simulasi lompat ke: ${cue.title}`);
-          });
+      listEl.innerHTML = html;
 
-          // Toggle Jobdesk expansion on non-active cards
-          const toggleBtn = item.querySelector('.toggle-jobdesk-btn');
-          if (toggleBtn) {
-            toggleBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              if (expandedJobdeskIndices.has(idx)) {
-                expandedJobdeskIndices.delete(idx);
-              } else {
-                expandedJobdeskIndices.add(idx);
-              }
-              renderCueElements();
-            });
-          }
-
-          // Open Per-Session Markdown Jobdesk Modal
-          item.querySelector('.edit-jobdesk-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            openSessionModal(idx);
-          });
-
-          // Wire up interactive checkboxes inside rendered Markdown
-          item.querySelectorAll('.jobdesk-checkbox').forEach((chk) => {
-            chk.addEventListener('click', (e) => e.stopPropagation());
-            chk.addEventListener('change', (e) => {
-              const cIdx = parseInt(e.target.dataset.cueIdx, 10);
-              const lIdx = parseInt(e.target.dataset.lineIdx, 10);
-              toggleJobdeskCheckbox(cIdx, lIdx, e.target.checked);
-            });
-          });
-
-          cueListEl.appendChild(item);
-        });
+      if (!preserveScroll && activeSessionId && activeSessionId !== state.lastActiveId) {
+        state.lastActiveId = activeSessionId;
+        scrollToActiveSession(false);
       }
+    }
 
-      function centerActiveCue(index, smooth = true) {
-        const target = document.getElementById(`cue-item-${index}`);
-        if (!target) return;
-        const containerHeight = lyricViewportEl.clientHeight;
-        const targetTop = target.offsetTop;
-        const targetHeight = target.offsetHeight;
-        const scrollTo = targetTop - containerHeight / 2 + targetHeight / 2;
-        lyricViewportEl.scrollTo({
-          top: Math.max(0, scrollTo),
-          behavior: smooth ? 'smooth' : 'auto'
-        });
-      }
-
-      function getEffectiveTimeSeconds() {
-        if (isSimMode) {
-          return simSecondsOfDay;
-        }
-        const now = new Date();
-        return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      }
-
-      function updateTeleprompterTick(now) {
-        const dt = (now - lastFrameTimestamp) / 1000;
-        lastFrameTimestamp = now;
-
-        if (!isClockPaused && isSimMode) {
-          simSecondsOfDay = (simSecondsOfDay + dt * simSpeed) % 86400;
-          simTimelineSlider.value = String(Math.floor(simSecondsOfDay / 60));
-        }
-
-        const rawSec = getEffectiveTimeSeconds();
-        const effectiveSec = rawSec - offsetMinutes * 60;
-
-        digitalClockEl.textContent = formatSecondsHHMMSS(rawSec);
-        simTimeReadout.textContent = formatSecondsHHMMSS(simSecondsOfDay);
-
-        if (!cues.length) {
-          requestAnimationFrame(updateTeleprompterTick);
-          return;
-        }
-
-        let activeIdx = -1;
-        let nextUpcomingIdx = -1;
-
-        for (let i = 0; i < cues.length; i++) {
-          if (effectiveSec >= cues[i].startSec && effectiveSec < cues[i].endSec) {
-            activeIdx = i;
-            break;
-          }
-          if (effectiveSec < cues[i].startSec && nextUpcomingIdx === -1) {
-            nextUpcomingIdx = i;
-          }
-        }
-
-        for (let i = 0; i < cues.length; i++) {
-          const el = document.getElementById(`cue-item-${i}`);
-          if (!el) continue;
-
-          const timeEl = el.querySelector('.cue-time');
-          const badgeEl = el.querySelector('.cue-badge');
-          const starEl = el.querySelector('.cue-star');
-          const countdownEl = el.querySelector('.cue-countdown');
-          const titleEl = el.querySelector('.cue-title');
-          const noteEl = el.querySelector('.cue-note');
-          const jobdeskBox = el.querySelector('.cue-jobdesk-box');
-          const progressWrap = el.querySelector('.cue-progress-wrap');
-          const progressBar = el.querySelector('.cue-progress-bar');
-
-          const dispStart = formatSecondsHHMM(cues[i].startSec + offsetMinutes * 60);
-          const dispEnd = formatSecondsHHMM(cues[i].endSec + offsetMinutes * 60);
-          timeEl.textContent = `${dispStart} — ${dispEnd}`;
-
-          el.classList.remove(
-            'lyric-past',
-            'lyric-active',
-            'lyric-next',
-            'lyric-future',
-            'border-taupe/50',
-            'bg-obsidian-surface/85',
-            'shadow-[0_0_50px_rgba(118,255,3,0.07)]'
-          );
-
-          if (i === activeIdx) {
-            el.classList.add(
-              'lyric-active',
-              'border-taupe/50',
-              'bg-obsidian-surface/85',
-              'shadow-[0_0_50px_rgba(118,255,3,0.07)]'
-            );
-            badgeEl.classList.remove('hidden');
-            starEl.classList.remove('hidden');
-            countdownEl.classList.remove('hidden');
-            progressWrap.classList.remove('hidden');
-
-            // Automatically reveal Crew Jobdesk on the live active session
-            if (jobdeskBox) {
-              jobdeskBox.classList.remove('hidden');
-            }
-
-            timeEl.classList.remove('text-cream-muted');
-            timeEl.classList.add('text-limepulse');
-
-            titleEl.classList.remove('cue-title-idle', 'text-xl', 'sm:text-2xl', 'md:text-3xl');
-            titleEl.classList.add('cue-title-active', 'text-2xl', 'sm:text-4xl', 'md:text-5xl', 'font-extrabold', 'text-cream');
-
-            if (noteEl) {
-              noteEl.classList.remove('text-cream-muted');
-              noteEl.classList.add('text-cream/90');
-            }
-
-            const totalDur = Math.max(1, cues[i].endSec - cues[i].startSec);
-            const elapsed = Math.max(0, effectiveSec - cues[i].startSec);
-            const remaining = Math.max(0, cues[i].endSec - effectiveSec);
-            const pct = Math.min(100, Math.max(0, (elapsed / totalDur) * 100));
-
-            countdownEl.textContent = formatCountdown(remaining);
-            progressBar.style.width = `${pct.toFixed(1)}%`;
-          } else {
-            badgeEl.classList.add('hidden');
-            starEl.classList.add('hidden');
-            countdownEl.classList.add('hidden');
-            progressWrap.classList.add('hidden');
-
-            if (jobdeskBox) {
-              if (expandedJobdeskIndices.has(i)) {
-                jobdeskBox.classList.remove('hidden');
-              } else {
-                jobdeskBox.classList.add('hidden');
-              }
-            }
-
-            timeEl.classList.add('text-cream-muted');
-            timeEl.classList.remove('text-limepulse');
-
-            titleEl.classList.add('cue-title-idle', 'text-xl', 'sm:text-2xl', 'md:text-3xl');
-            titleEl.classList.remove('cue-title-active', 'text-2xl', 'sm:text-4xl', 'md:text-5xl', 'font-extrabold');
-
-            if (noteEl) {
-              noteEl.classList.add('text-cream-muted');
-              noteEl.classList.remove('text-cream/90');
-            }
-
-            if (activeIdx !== -1) {
-              if (i < activeIdx) el.classList.add('lyric-past');
-              else if (i === activeIdx + 1) el.classList.add('lyric-next');
-              else el.classList.add('lyric-future');
-            } else if (nextUpcomingIdx !== -1) {
-              if (i < nextUpcomingIdx) el.classList.add('lyric-past');
-              else if (i === nextUpcomingIdx) el.classList.add('lyric-next');
-              else el.classList.add('lyric-future');
-            } else {
-              el.classList.add('lyric-past');
-            }
-          }
-        }
-
-        const focusTargetIdx = activeIdx !== -1 ? activeIdx : nextUpcomingIdx !== -1 ? nextUpcomingIdx : cues.length - 1;
-        if (focusTargetIdx !== lastActiveIndex && performance.now() > userManualScrollUntil) {
-          lastActiveIndex = focusTargetIdx;
-          centerActiveCue(focusTargetIdx, true);
-        }
-
-        requestAnimationFrame(updateTeleprompterTick);
-      }
-
-      /* =====================================================================
-         6. SESSION & MARKDOWN JOBDESK MODAL HANDLERS
-         ===================================================================== */
-      function updateModalMarkdownPreview() {
-        const md = modalMarkdownInput.value;
-        if (!md.trim()) {
-          modalMarkdownPreview.innerHTML =
-            '<span class="text-cream-muted/50 italic">Pratinjau jobdesk crew akan tampil di sini...</span>';
-        } else {
-          modalMarkdownPreview.innerHTML = renderMarkdownToHtml(md, -1);
-        }
-      }
-
-      function openSessionModal(index = -1) {
-        editingCueIndex = index;
-        if (index >= 0 && cues[index]) {
-          const cue = cues[index];
-          modalHeaderTitle.textContent = `Edit Sesi #${index + 1} & Jobdesk Crew`;
-          modalStartInput.value = formatSecondsHHMM(cue.startSec);
-          modalEndInput.value = formatSecondsHHMM(cue.endSec);
-          modalTitleInput.value = cue.title || '';
-          modalNoteInput.value = cue.note || '';
-          modalMarkdownInput.value = cue.jobdeskMarkdown || '';
-          deleteSessionBtn.classList.remove('hidden');
-        } else {
-          modalHeaderTitle.textContent = 'Tambah Sesi Baru & Jobdesk Crew';
-          const lastCue = cues[cues.length - 1];
-          const defaultStart = lastCue ? lastCue.endSec : 8 * 3600;
-          modalStartInput.value = formatSecondsHHMM(defaultStart);
-          modalEndInput.value = formatSecondsHHMM(defaultStart + 1800);
-          modalTitleInput.value = '';
-          modalNoteInput.value = '';
-          modalMarkdownInput.value = '### Jobdesk Crew\n- [ ] ';
-          deleteSessionBtn.classList.add('hidden');
-        }
-        updateModalMarkdownPreview();
-        sessionModalBackdrop.classList.remove('hidden');
-        sessionModalBackdrop.classList.add('flex');
-      }
-
-      function closeSessionModal() {
-        sessionModalBackdrop.classList.add('hidden');
-        sessionModalBackdrop.classList.remove('flex');
-        editingCueIndex = -1;
-      }
-
-      modalMarkdownInput.addEventListener('input', updateModalMarkdownPreview);
-
-      document.querySelectorAll('.md-tool-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const snippet = btn.dataset.mdInsert || '';
-          const start = modalMarkdownInput.selectionStart;
-          const end = modalMarkdownInput.selectionEnd;
-          const val = modalMarkdownInput.value;
-          const needsNewline = start > 0 && val[start - 1] !== '\n' && snippet.startsWith('#') || snippet.startsWith('-') || snippet.startsWith('>');
-          const prefix = needsNewline && start > 0 && val[start - 1] !== '\n' ? '\n' : '';
-          modalMarkdownInput.value = val.slice(0, start) + prefix + snippet + val.slice(end);
-          modalMarkdownInput.focus();
-          modalMarkdownInput.selectionStart = modalMarkdownInput.selectionEnd = start + prefix.length + snippet.length;
-          updateModalMarkdownPreview();
-        });
+    function scrollToActiveSession(manual = false) {
+      if (!state.sessions.length) return;
+      const nowSec = getEffectiveSeconds();
+      const target = state.sessions.find((ses) => {
+        const s = timeToSeconds(ses.start);
+        let e = timeToSeconds(ses.end);
+        if (e <= s) e += 86400;
+        return nowSec >= s && nowSec < e;
       });
+      if (target) {
+        const el = document.getElementById(`session-${target.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (manual) {
+        showToast('Tidak ada sesi berjalan pada jam saat ini');
+      }
+    }
 
-      document.getElementById('closeSessionModalBtn').addEventListener('click', closeSessionModal);
-      document.getElementById('cancelSessionModalBtn').addEventListener('click', closeSessionModal);
+    function renderAll() {
+      document.getElementById('eventTitleDisplay').textContent = state.eventTitle || 'LIVE RUNDOWN MONITOR';
+      document.getElementById('eventTitleInput').value = state.eventTitle || '';
+      document.getElementById('sheetUrlInput').value = state.sheetUrl || '';
+      document.getElementById('sheetGidInput').value = state.sheetGid || '';
+      document.getElementById('autoSyncSelect').value = String(state.autoSyncSec);
 
-      document.getElementById('saveSessionModalBtn').addEventListener('click', () => {
-        const startSec = normalizeTimeToken(modalStartInput.value);
-        let endSec = normalizeTimeToken(modalEndInput.value);
-        const title = modalTitleInput.value.trim();
+      const offsetBadge = document.getElementById('offsetBadge');
+      if (state.offsetMinutes !== 0) {
+        offsetBadge.classList.remove('hidden');
+        offsetBadge.classList.add('flex');
+        document.getElementById('offsetText').textContent = `${state.offsetMinutes > 0 ? '+' : ''}${state.offsetMinutes}m`;
+      } else {
+        offsetBadge.classList.add('hidden');
+        offsetBadge.classList.remove('flex');
+      }
 
-        if (startSec === null) {
-          showToast('Format Jam Mulai tidak valid (contoh: 08:30)');
-          return;
-        }
-        if (!title) {
-          showToast('Judul Sesi wajib diisi');
-          return;
-        }
-        if (endSec === null) {
-          endSec = startSec + 1800;
-        }
-        if (endSec <= startSec) {
-          endSec += 86400;
-        }
+      const simBtn = document.getElementById('simToggleBtn');
+      const clockLabel = document.getElementById('clockModeLabel');
+      if (state.isSimulated) {
+        simBtn.classList.add('border-limepulse', 'text-limepulse', 'bg-limepulse/10');
+        simBtn.textContent = 'Stop Simulasi';
+        clockLabel.textContent = 'MODE SIMULASI';
+      } else {
+        simBtn.classList.remove('border-limepulse', 'text-limepulse', 'bg-limepulse/10');
+        simBtn.textContent = 'Simulasi';
+        clockLabel.textContent = 'WAKTU REAL-TIME';
+      }
 
-        const updatedCue = {
-          startSec,
-          endSec,
+      applyViewModeChrome();
+      updateShareLinks();
+      renderRundownList(true);
+    }
+
+    // ---------------------------------------------------------
+    // 6. CONTROLS, MODALS, SHARE LINKS & DATABASE ACTIONS
+    // ---------------------------------------------------------
+    function adjustOffset(delta) {
+      state.offsetMinutes += delta;
+      saveToDatabase();
+      renderAll();
+    }
+
+    function toggleSimulation() {
+      state.isSimulated = !state.isSimulated;
+      if (state.isSimulated && state.sessions.length) {
+        state.simSeconds = timeToSeconds(state.sessions[0].start);
+      }
+      renderAll();
+    }
+
+    function toggleAudiencePreview() {
+      state.previewingAudience = !state.previewingAudience;
+      renderAll();
+      showToast(state.previewingAudience ? 'Pratinjau Layar Audiens Aktif' : 'Kembali ke Mode Operator');
+    }
+
+    function updateEventTitle(val) {
+      state.eventTitle = val.trim() || 'LIVE RUNDOWN MONITOR';
+      document.getElementById('eventTitleDisplay').textContent = state.eventTitle;
+      saveToDatabase();
+    }
+
+    function buildShareUrl(role) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams();
+      params.set('mode', role);
+      params.set('lock', '1');
+      if (state.eventTitle) params.set('title', state.eventTitle);
+
+      if (state.sheetUrl) {
+        params.set('sheet', state.sheetUrl);
+        if (state.sheetGid) params.set('gid', state.sheetGid);
+        params.set('autoSync', String(state.autoSyncSec || 60));
+      } else if (state.sessions.length) {
+        // Encode compact snapshot when Google Sheet URL is not attached
+        const compact = {
+          t: state.eventTitle,
+          s: state.sessions.map((x) => [x.start, x.end, x.title]),
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+        params.set('data', encoded);
+      }
+
+      return `${base}?${params.toString()}`;
+    }
+
+    function updateShareLinks() {
+      const crewEl = document.getElementById('crewLinkOutput');
+      const audEl = document.getElementById('audienceLinkOutput');
+      if (crewEl) crewEl.value = buildShareUrl('crew');
+      if (audEl) audEl.value = buildShareUrl('audience');
+    }
+
+    async function copyShareLink(role) {
+      const url = buildShareUrl(role);
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast(role === 'audience' ? 'Link Preview Audiens disalin!' : 'Link Monitoring Kru disalin!');
+      } catch {
+        openDrawer('share');
+        showToast('Salin link dari kolom Share Link');
+      }
+    }
+
+    function setAutoSyncInterval(sec) {
+      state.autoSyncSec = sec;
+      saveToDatabase();
+      restartAutoSyncLoop();
+    }
+
+    function restartAutoSyncLoop() {
+      if (autoSyncTimer) clearInterval(autoSyncTimer);
+      if (state.autoSyncSec > 0 && state.sheetUrl) {
+        autoSyncTimer = setInterval(() => {
+          importFromGoogleSheet(true);
+        }, state.autoSyncSec * 1000);
+      }
+    }
+
+    // Drawer navigation
+    function openDrawer(tab = 'sheets') {
+      document.getElementById('configDrawer').classList.remove('hidden');
+      switchDrawerTab(tab);
+      updateShareLinks();
+    }
+
+    function closeDrawer() {
+      document.getElementById('configDrawer').classList.add('hidden');
+    }
+
+    function switchDrawerTab(tab) {
+      const tabs = ['sheets', 'paste', 'share', 'db'];
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`tabPanel${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.classList.add('border-limepulse', 'text-limepulse', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-sand/60');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('border-limepulse', 'text-limepulse', 'font-semibold');
+          btn.classList.add('border-transparent', 'text-sand/60');
+        }
+      });
+    }
+
+    // Session & Markdown Modal
+    function openSessionModal(sessionId = null) {
+      const modal = document.getElementById('sessionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const delBtn = document.getElementById('deleteSessionBtn');
+      if (sessionId) {
+        const ses = state.sessions.find((s) => s.id === sessionId);
+        if (!ses) return;
+        document.getElementById('editSessionId').value = ses.id;
+        document.getElementById('modalStart').value = ses.start;
+        document.getElementById('modalEnd').value = ses.end;
+        document.getElementById('modalPic').value = ses.pic || '';
+        document.getElementById('modalTitle').value = ses.title;
+        document.getElementById('modalJobdeskMd').value = ses.jobdeskMd || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('editSessionId').value = '';
+        const last = state.sessions[state.sessions.length - 1];
+        document.getElementById('modalStart').value = last ? last.end : '08:00';
+        document.getElementById('modalEnd').value = last ? secondsToHHMM(timeToSeconds(last.end) + 1800) : '08:30';
+        document.getElementById('modalPic').value = '';
+        document.getElementById('modalTitle').value = '';
+        document.getElementById('modalJobdeskMd').value = '';
+        delBtn.classList.add('hidden');
+      }
+      updateMdPreview();
+    }
+
+    function closeSessionModal() {
+      const modal = document.getElementById('sessionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function insertMdSnippet(prefix, suffix = '') {
+      const ta = document.getElementById('modalJobdeskMd');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.substring(start, end);
+      const replacement = `${prefix}${selected}${suffix}`;
+      ta.setRangeText(replacement, start, end, 'end');
+      ta.focus();
+      updateMdPreview();
+    }
+
+    function updateMdPreview() {
+      const md = document.getElementById('modalJobdeskMd').value;
+      document.getElementById('modalMdPreview').innerHTML =
+        renderMarkdown(md, null, {}, false) || '<span class="text-sand/30 italic">Belum ada catatan jobdesk...</span>';
+    }
+
+    function saveSessionFromModal() {
+      const id = document.getElementById('editSessionId').value;
+      const start = normalizeTimeToken(document.getElementById('modalStart').value);
+      const end = normalizeTimeToken(document.getElementById('modalEnd').value);
+      const title = document.getElementById('modalTitle').value.trim();
+      const pic = document.getElementById('modalPic').value.trim();
+      const jobdeskMd = document.getElementById('modalJobdeskMd').value;
+
+      if (!start || !end || !title) {
+        showToast('Jam mulai, selesai, dan judul sesi wajib diisi');
+        return;
+      }
+
+      if (id) {
+        const idx = state.sessions.findIndex((s) => s.id === id);
+        if (idx !== -1) {
+          state.sessions[idx] = { ...state.sessions[idx], start, end, title, pic, jobdeskMd };
+        }
+      } else {
+        state.sessions.push({
+          id: `ses_${Date.now()}`,
+          start,
+          end,
           title,
-          note: modalNoteInput.value.trim(),
-          jobdeskMarkdown: modalMarkdownInput.value
-        };
-
-        if (editingCueIndex >= 0 && cues[editingCueIndex]) {
-          cues[editingCueIndex] = updatedCue;
-          expandedJobdeskIndices.add(editingCueIndex);
-        } else {
-          cues.push(updatedCue);
-          cues.sort((a, b) => a.startSec - b.startSec);
-        }
-
-        renderCueElements();
-        lastActiveIndex = -2;
-        closeSessionModal();
-        persistCurrentRundown(null, true);
-        showToast('Sesi & Jobdesk Crew tersimpan');
-      });
-
-      deleteSessionBtn.addEventListener('click', () => {
-        if (editingCueIndex >= 0) {
-          cues.splice(editingCueIndex, 1);
-          expandedJobdeskIndices.clear();
-          renderCueElements();
-          lastActiveIndex = -2;
-          closeSessionModal();
-          persistCurrentRundown(null, true);
-          showToast('Sesi dihapus');
-        }
-      });
-
-      /* =====================================================================
-         7. GOOGLE SHEETS FETCH, COLUMN MAPPING & UI CONTROLS
-         ===================================================================== */
-      function setSimulationMode(enabled) {
-        isSimMode = enabled;
-        if (isSimMode) {
-          statusPillEl.className =
-            'inline-flex items-center gap-1.5 rounded-full border border-taupe/60 bg-taupe/20 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-cream';
-          statusDotEl.className = 'h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse';
-          statusTextEl.textContent = `SIM ${simSpeed}x`;
-          quickSimBtn.classList.add('bg-obsidian-elevated', 'text-limepulse');
-          quickSimLabel.textContent = `Sim ${simSpeed}x`;
-        } else {
-          statusPillEl.className =
-            'inline-flex items-center gap-1.5 rounded-full border border-limepulse/35 bg-limepulse/10 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-limepulse';
-          statusDotEl.className = 'h-1.5 w-1.5 rounded-full bg-limepulse animate-pulse';
-          statusTextEl.textContent = 'LIVE';
-          quickSimBtn.classList.remove('bg-obsidian-elevated', 'text-limepulse');
-          quickSimLabel.textContent = 'Simulasi';
-        }
-        lastActiveIndex = -2;
-      }
-
-      function updateOffsetDisplay() {
-        const prefix = offsetMinutes > 0 ? '+' : '';
-        delayResetBtn.textContent = `${prefix}${offsetMinutes}m`;
-        lastActiveIndex = -2;
-      }
-
-      ['wheel', 'touchstart'].forEach((evt) => {
-        lyricViewportEl.addEventListener(
-          evt,
-          () => {
-            userManualScrollUntil = performance.now() + 5000;
-          },
-          { passive: true }
-        );
-      });
-
-      document.getElementById('delayMinusBtn').addEventListener('click', () => {
-        offsetMinutes -= 1;
-        updateOffsetDisplay();
-        showToast(`Jadwal dimajukan (${offsetMinutes} menit)`);
-      });
-
-      document.getElementById('delayPlusBtn').addEventListener('click', () => {
-        offsetMinutes += 1;
-        updateOffsetDisplay();
-        showToast(`Jadwal dimundurkan (+${offsetMinutes} menit)`);
-      });
-
-      delayResetBtn.addEventListener('click', () => {
-        offsetMinutes = 0;
-        updateOffsetDisplay();
-        showToast('Offset jadwal direset ke 0m');
-      });
-
-      pausePlayBtn.addEventListener('click', () => {
-        isClockPaused = !isClockPaused;
-        if (isClockPaused) {
-          pausePlayLabel.textContent = 'Paused';
-          clockPlayIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
-          showToast('Timer dijeda');
-        } else {
-          pausePlayLabel.textContent = 'Live';
-          clockPlayIcon.innerHTML =
-            '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
-          showToast('Timer dilanjutkan');
-        }
-      });
-
-      quickSimBtn.addEventListener('click', () => {
-        setSimulationMode(!isSimMode);
-        showToast(isSimMode ? `Mode Simulasi aktif (${simSpeed}x)` : 'Kembali ke Jam Real-Time');
-      });
-
-      document.getElementById('quickAddCueBtn').addEventListener('click', () => openSessionModal(-1));
-      document.getElementById('emptyStateAddManualBtn').addEventListener('click', () => openSessionModal(-1));
-
-      document.getElementById('fontSizeBtn').addEventListener('click', () => {
-        isLargeScale = !isLargeScale;
-        document.body.classList.toggle('stage-scale-lg', isLargeScale);
-        showToast(isLargeScale ? 'Ukuran Teks: Besar (Panggung)' : 'Ukuran Teks: Standar');
-      });
-
-      document.getElementById('duskToggleBtn').addEventListener('click', () => {
-        duskEnabled = !duskEnabled;
-        canvas.style.opacity = duskEnabled ? '1' : '0';
-        showToast(duskEnabled ? 'Green Particle Dusk: Aktif' : 'Green Particle Dusk: Nonaktif');
-      });
-
-      document.getElementById('recenterBtn').addEventListener('click', () => {
-        userManualScrollUntil = 0;
-        lastActiveIndex = -2;
-        showToast('Fokus ke sesi berjalan');
-      });
-
-      document.getElementById('fullscreenBtn').addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else {
-          document.exitFullscreen().catch(() => {});
-        }
-      });
-
-      function openDrawer() {
-        drawerBackdrop.classList.remove('hidden');
-        dataDrawer.classList.remove('translate-x-full');
-      }
-
-      function closeDrawer() {
-        drawerBackdrop.classList.add('hidden');
-        dataDrawer.classList.add('translate-x-full');
-      }
-
-      document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
-      document.getElementById('emptyStateImportBtn').addEventListener('click', openDrawer);
-      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-      drawerBackdrop.addEventListener('click', closeDrawer);
-
-      eventTitleInput.addEventListener('input', (e) => {
-        headerEventTitle.textContent = e.target.value.trim() || 'LIVE RUNDOWN TELEPROMPTER';
-      });
-
-      simTimelineSlider.addEventListener('input', (e) => {
-        if (!isSimMode) setSimulationMode(true);
-        simSecondsOfDay = parseInt(e.target.value, 10) * 60;
-        lastActiveIndex = -2;
-      });
-
-      document.querySelectorAll('.sim-speed-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          simSpeed = parseInt(btn.dataset.speed, 10);
-          document.querySelectorAll('.sim-speed-btn').forEach((b) => {
-            b.className =
-              'sim-speed-btn rounded-lg border border-obsidian-border bg-obsidian-elevated px-2.5 py-1 font-mono text-[11px] font-bold text-cream-muted hover:text-cream';
-          });
-          btn.className =
-            'sim-speed-btn rounded-lg border border-limepulse/50 bg-limepulse/15 px-2.5 py-1 font-mono text-[11px] font-bold text-limepulse';
-          if (isSimMode) {
-            statusTextEl.textContent = `SIM ${simSpeed}x`;
-            quickSimLabel.textContent = `Sim ${simSpeed}x`;
-          }
+          pic,
+          jobdeskMd,
+          checkedTasks: {},
         });
-      });
-
-      document.getElementById('resetLiveNowBtn').addEventListener('click', () => {
-        setSimulationMode(false);
-        closeDrawer();
-        showToast('Sinkronisasi ke jam real-time');
-      });
-
-      // Analyze pasted raw sheet data & show interactive column mapping
-      function analyzeRawSheetText(showFeedback = true) {
-        const rows = parseDelimitedGrid(rawSheetInput.value);
-        if (!rows.length) {
-          columnMappingPanel.classList.add('hidden');
-          parsedGridCache = null;
-          if (showFeedback) showToast('Kotak input kosong.');
-          return null;
-        }
-        const detection = detectHeaderAndColumns(rows);
-        parsedGridCache = detection;
-        populateMappingDropdowns(detection);
-        const previewCues = buildCuesFromGrid(detection);
-        detectedRowsBadge.textContent = `${previewCues.length} sesi terdeteksi`;
-        return { detection, previewCues };
       }
 
-      document.getElementById('parsePreviewBtn').addEventListener('click', () => {
-        const res = analyzeRawSheetText(true);
-        if (res && res.previewCues.length) {
-          showToast(`${res.previewCues.length} sesi siap diterapkan`);
+      state.sessions.sort((a, b) => timeToSeconds(a.start) - timeToSeconds(b.start));
+      saveToDatabase();
+      renderAll();
+      closeSessionModal();
+      showToast('Sesi & jobdesk tersimpan');
+    }
+
+    function deleteCurrentModalSession() {
+      const id = document.getElementById('editSessionId').value;
+      if (!id) return;
+      state.sessions = state.sessions.filter((s) => s.id !== id);
+      saveToDatabase();
+      renderAll();
+      closeSessionModal();
+      showToast('Sesi dihapus');
+    }
+
+    function exportDatabaseJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rundown-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importDatabaseJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.eventTitle) state.eventTitle = data.eventTitle;
+          if (data.sheetUrl) state.sheetUrl = data.sheetUrl;
+          if (data.sheetGid) state.sheetGid = data.sheetGid;
+          if (Array.isArray(data.sessions)) state.sessions = data.sessions;
+          saveToDatabase();
+          renderAll();
+          closeDrawer();
+          showToast('Backup database berhasil dipulihkan');
+        } catch {
+          showToast('File JSON tidak valid');
         }
-      });
+      };
+      reader.readAsText(file);
+    }
 
-      rawSheetInput.addEventListener('paste', () => {
-        setTimeout(() => analyzeRawSheetText(false), 40);
-      });
+    async function clearAllRundown() {
+  state.sessions = [];
+  state.sheetUrl = '';
+  state.sheetGid = '';
+  state.offsetMinutes = 0;
 
-      // Live re-count when user manually changes any column mapping dropdown
-      [mapStartCol, mapEndCol, mapTitleCol, mapNoteCol, mapJobdeskCol].forEach((sel) => {
-        sel.addEventListener('change', () => {
-          if (!parsedGridCache) return;
-          const customMapping = {
-            startCol: parseInt(mapStartCol.value, 10),
-            endCol: parseInt(mapEndCol.value, 10),
-            titleCol: parseInt(mapTitleCol.value, 10),
-            noteCol: parseInt(mapNoteCol.value, 10),
-            jobdeskCol: parseInt(mapJobdeskCol.value, 10)
-          };
-          const previewCues = buildCuesFromGrid(parsedGridCache, customMapping);
-          detectedRowsBadge.textContent = `${previewCues.length} sesi terdeteksi`;
-        });
-      });
+  const payload = {
+    eventTitle: state.eventTitle,
+    sheetUrl: '',
+    sheetGid: '',
+    autoSyncSec: state.autoSyncSec,
+    offsetMinutes: 0,
+    sessions: [],
+    colMap: state.colMap,
+    updatedAt: new Date().toISOString(),
+  };
 
-      document.getElementById('applyPasteBtn').addEventListener('click', () => {
-        const res = parsedGridCache ? { detection: parsedGridCache } : analyzeRawSheetText(true);
-        if (!res || !res.detection) return;
+  try {
+    const res = await fetch('/api/rundown', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payload, pin: currentAdminPin }),
+    });
+    if (res.status === 401) {
+      const entered = prompt('Masukkan PIN Admin untuk mengosongkan data di GitHub:');
+      if (entered !== null) {
+        currentAdminPin = entered;
+        return clearAllRundown();
+      }
+    }
+    if (!res.ok) throw new Error('Gagal mengosongkan data di GitHub');
+    document.getElementById('syncStatusSub').textContent = 'Data dikosongkan di GitHub';
+  } catch (e) {
+    console.warn('Clear GitHub error:', e);
+  }
 
-        const customMapping = {
-          startCol: parseInt(mapStartCol.value, 10),
-          endCol: parseInt(mapEndCol.value, 10),
-          titleCol: parseInt(mapTitleCol.value, 10),
-          noteCol: parseInt(mapNoteCol.value, 10),
-          jobdeskCol: parseInt(mapJobdeskCol.value, 10)
-        };
+  updateShareLinks();
+  renderAll();
+  closeDrawer();
+  showToast('Seluruh data rundown dikosongkan di GitHub');
+}
 
-        const builtCues = buildCuesFromGrid(res.detection, customMapping);
-        if (!builtCues.length) {
-          showToast('Tidak ada baris waktu valid. Cek pilihan kolom Jam Mulai & Nama Sesi.');
-          return;
-        }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
 
-        cues = builtCues;
-        expandedJobdeskIndices.clear();
-        renderCueElements();
-        lastActiveIndex = -2;
-        closeDrawer();
-        persistCurrentRundown(null, true);
-        showToast(`${cues.length} sesi rundown diterapkan & disimpan`);
-      });
+    // ---------------------------------------------------------
+    // 7. MAIN TICK LOOP & BOOTSTRAP
+    // ---------------------------------------------------------
+    function tick() {
+      if (state.isSimulated) {
+        state.simSeconds = (state.simSeconds + 15) % 86400; // 15s per real second in simulation
+      }
+      const effSec = getEffectiveSeconds();
+      document.getElementById('liveClock').textContent = formatClock(effSec);
+      renderRundownList(false);
+    }
 
-      // Universal Google Sheets URL Fetcher (Multi-Endpoint Fallback: gviz/tq + export?format=csv)
-      document.getElementById('fetchSheetBtn').addEventListener('click', async () => {
-        const rawUrl = sheetUrlInput.value.trim();
-        if (!rawUrl) {
-          showToast('Masukkan link Google Sheets terlebih dahulu');
-          return;
-        }
-
-        const sheetIdMatch = rawUrl.match(/\/spreadsheets\/d\/(?:e\/)?([a-zA-Z0-9-_]+)/);
-        const gidMatch = rawUrl.match(/[#?&]gid=(\d+)/);
-        const gid = gidMatch ? gidMatch[1] : '0';
-
-        const candidateUrls = [];
-        if (rawUrl.includes('output=csv') || rawUrl.includes('format=csv') || rawUrl.includes('tqx=out:csv')) {
-          candidateUrls.push(rawUrl);
-        } else if (sheetIdMatch) {
-          const sheetId = sheetIdMatch[1];
-          // Endpoint 1: Google Visualization CSV endpoint (works reliably with CORS on shared sheets)
-          candidateUrls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}`);
-          // Endpoint 2: Standard CSV export endpoint
-          candidateUrls.push(`https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`);
-        } else {
-          candidateUrls.push(rawUrl);
-        }
-
-        showToast('Menarik data dari Google Sheets...');
-        let fetchedCsv = null;
-
-        for (const endpoint of candidateUrls) {
-          try {
-            const res = await fetch(endpoint);
-            if (!res.ok) continue;
-            const text = await res.text();
-            // Detect HTML login/error page returned when sheet is private
-            if (text.trim().startsWith('<!DOCTYPE html') || text.includes('accounts.google.com')) {
-              continue;
-            }
-            if (text.trim().length > 0) {
-              fetchedCsv = text;
-              break;
-            }
-          } catch (e) {
-            // Try next fallback endpoint
-          }
-        }
-
-        if (!fetchedCsv) {
-          showToast('Sheet privat / diblokir CORS. Silakan Copy sel di Google Sheets lalu Paste di bawah.');
-          rawSheetInput.focus();
-          return;
-        }
-
-        rawSheetInput.value = fetchedCsv;
-        const analyzed = analyzeRawSheetText(false);
-        if (!analyzed || !analyzed.previewCues.length) {
-          showToast('Data berhasil ditarik, silakan sesuaikan pemetaan kolom di bawah.');
-          return;
-        }
-
-        cues = analyzed.previewCues;
-        expandedJobdeskIndices.clear();
-        renderCueElements();
-        lastActiveIndex = -2;
-        closeDrawer();
-        persistCurrentRundown(null, true);
-        showToast(`Sinkronisasi sukses: ${cues.length} sesi dari Google Sheets`);
-      });
-
-      // Database Save / Save As / Clear / JSON Backup Controls
-      document.getElementById('saveCurrentRundownBtn').addEventListener('click', () => {
-        persistCurrentRundown(currentRundownId, false);
-      });
-
-      document.getElementById('saveAsNewRundownBtn').addEventListener('click', () => {
-        const newId = `rundown_${Date.now()}`;
-        persistCurrentRundown(newId, false);
-      });
-
-      document.getElementById('clearStageBtn').addEventListener('click', () => {
-        cues = [];
-        expandedJobdeskIndices.clear();
-        rawSheetInput.value = '';
-        columnMappingPanel.classList.add('hidden');
-        parsedGridCache = null;
-        renderCueElements();
-        lastActiveIndex = -2;
-        showToast('Layar panggung dikosongkan');
-      });
-
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        const exportPayload = {
-          title: eventTitleInput.value.trim() || 'Rundown Acara',
-          sheetUrl: sheetUrlInput.value.trim(),
-          exportedAt: new Date().toISOString(),
-          cues
-        };
-        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${(exportPayload.title || 'rundown').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('File backup JSON diunduh');
-      });
-
-      document.getElementById('importJsonInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const data = JSON.parse(ev.target.result);
-            if (!Array.isArray(data.cues)) throw new Error('Invalid format');
-            cues = data.cues;
-            eventTitleInput.value = data.title || 'Imported Rundown';
-            headerEventTitle.textContent = eventTitleInput.value;
-            sheetUrlInput.value = data.sheetUrl || '';
-            currentRundownId = `rundown_${Date.now()}`;
-            renderCueElements();
-            lastActiveIndex = -2;
-            persistCurrentRundown(currentRundownId, false);
-          } catch (err) {
-            showToast('File JSON tidak valid');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      /* =====================================================================
-         8. INITIALIZATION ON WINDOW LOAD
-         ===================================================================== */
-      window.addEventListener('load', () => {
-        initParticles();
-        requestAnimationFrame(animateParticles);
-
-        // Start clean with zero dummy templates, then restore saved database if any exists
-        renderCueElements();
-        initDatabasePersistence();
-
-        requestAnimationFrame(updateTeleprompterTick);
-      });
+    (async function boot() {
+      initParticleDusk();
+      await loadFromDatabase();
+      await hydrateFromUrlParams();
+      renderAll();
+      restartAutoSyncLoop();
+      tick();
+      setInterval(tick, 1000);
     })();
   </script>
 </body>
